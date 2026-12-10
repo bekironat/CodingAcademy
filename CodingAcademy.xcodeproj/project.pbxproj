@@ -1,0 +1,720 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		022FCD6DD3015C1B55F965B5 /* StudyStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 488176B35249281C677DFCA2 /* StudyStore.swift */; };
+		0953807D87AFDBDBA9B5F2D0 /* StudySessionActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3F3E2A0230346F80A039B50 /* StudySessionActivity.swift */; };
+		0B9BEAD8B9F78B05B008595A /* PracticeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27C22ADA95BFF6C14A761FA8 /* PracticeView.swift */; };
+		0D93F1B264937B30CF66DB44 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D4C487DAA3B8161A48F9D2D8 /* WidgetKit.framework */; };
+		1206DE369F9C2C1EA12EA365 /* StudyRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = 91306EA01DB16AC620BF5B71 /* StudyRecord.swift */; };
+		1EB34076075F4F54A7BAB754 /* RemoteDocumentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 85DD5B22FC7D3BE5693E4C20 /* RemoteDocumentView.swift */; };
+		1FFC32A5431104FCAF5758B1 /* StudyCore in Frameworks */ = {isa = PBXBuildFile; productRef = 8E582381E3C55BA13BD426C4 /* StudyCore */; };
+		3D69487690F74D26E288F9C8 /* OfflinePack.swift in Sources */ = {isa = PBXBuildFile; fileRef = 224BC843AB35721CC4230A01 /* OfflinePack.swift */; };
+		472EEA45FBA8FFD6FD76ECA0 /* Reminders.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D7B3D7C2CF37D7674529E9A /* Reminders.swift */; };
+		557BF385671424DBC498FD04 /* Content in Resources */ = {isa = PBXBuildFile; fileRef = 009742C922F9F9AAFD8CAE46 /* Content */; };
+		5D67BC0C947859264639F69F /* TrackView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E79CEED9655D261E626C4635 /* TrackView.swift */; };
+		78B8E91B718F2F5AB84FD8B7 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20941C35F819690D22EAE71 /* SettingsView.swift */; };
+		7F9EB1E4F069D32F8F3A147F /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = E525F0FAB4475661E7A8616C /* Assets.xcassets */; };
+		7FAC9BD54AF2ACF341B3BB93 /* StudyWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = C61C5064F71886539B60D776 /* StudyWidget.swift */; };
+		87B3B0A93F1DF66AB1EFAC57 /* CodingAcademyApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1EB5A4F8E3A145B0F5EEA89C /* CodingAcademyApp.swift */; };
+		96FDEC5FD15C00EC044EAD2A /* ContentLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89C688C66E11DC9E4D332600 /* ContentLoader.swift */; };
+		B28AB26788331DE1F947E353 /* MarkdownCore in Frameworks */ = {isa = PBXBuildFile; productRef = A73CBFA6F464F335485B0EEF /* MarkdownCore */; };
+		B65E0A7EED6DA7C401828447 /* StudyIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 753F96CBDACAF7F17CFFA348 /* StudyIntents.swift */; };
+		B66B7AEF486D5DDBBC3B9123 /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A8368CC0D9648C8B04266BE6 /* SwiftUI.framework */; };
+		B7E857267300F19C1F21A284 /* StudyCore in Frameworks */ = {isa = PBXBuildFile; productRef = A2D5D3EA4FF4D163C16B193B /* StudyCore */; };
+		C03486C7CC49D359140AF148 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 060F67523E74F5DCB80F4432 /* Assets.xcassets */; };
+		C2732C667CF4622F0467E4F4 /* StatsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3ECCC39A17560B1FE3B167AF /* StatsView.swift */; };
+		D4A914FB17A75E39EB920A8A /* RemoteLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE1FEB6E88FD1AB3DBB5FA00 /* RemoteLoader.swift */; };
+		D7C87887551CB15D96B7DD2C /* GradeBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5531804A9CF065454BC50DD /* GradeBar.swift */; };
+		DBDC3D0A1F3E1739CDC94A2D /* TodayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AFEB4079DD8D17C5A8397FBC /* TodayView.swift */; };
+		DCA330499A015943AB7428DE /* LearnView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42B53893AF5E72596CCCE7C8 /* LearnView.swift */; };
+		E25DC8D2E8BEE65E702BAF17 /* UnitReaderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 30BF7BBAA5C8AA38DEE04B5D /* UnitReaderView.swift */; };
+		E92BF0BF7733B7A8E7459CC5 /* StudySession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 799B3FA953A0CB45F7511A1E /* StudySession.swift */; };
+		E9BE53D37B66943EE0025256 /* Preferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = D945AF41BC72CF08C20A550C /* Preferences.swift */; };
+		EDD7F6FD88116A4FB5512E04 /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9583D8D462124932196C41BC /* Components.swift */; };
+		F09DB6386F5E582F8A069BC0 /* CodingAcademyWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 92FFC7A34F2F8C7981F31C2D /* CodingAcademyWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		FB7D55731955D8A775AE39DF /* MarkdownRendering in Frameworks */ = {isa = PBXBuildFile; productRef = 752E2966A28ED7A58112A18E /* MarkdownRendering */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		CD1E3906850E59EE89FA6836 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 79194021FA8E8F4EB8700BCB /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = ED4E39B88ECB47A6708C63E8;
+			remoteInfo = CodingAcademyWidgets;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		E18F011EAC6F155B889F7E20 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				F09DB6386F5E582F8A069BC0 /* CodingAcademyWidgets.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		009742C922F9F9AAFD8CAE46 /* Content */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Content; sourceTree = SOURCE_ROOT; };
+		03CCD2B9035E08C5734147A6 /* MarkdownRendering */ = {isa = PBXFileReference; lastKnownFileType = folder; name = MarkdownRendering; path = ../MarkdownViewer/Packages/MarkdownRendering; sourceTree = SOURCE_ROOT; };
+		060F67523E74F5DCB80F4432 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		1EB5A4F8E3A145B0F5EEA89C /* CodingAcademyApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CodingAcademyApp.swift; sourceTree = "<group>"; };
+		224BC843AB35721CC4230A01 /* OfflinePack.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OfflinePack.swift; sourceTree = "<group>"; };
+		27C22ADA95BFF6C14A761FA8 /* PracticeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PracticeView.swift; sourceTree = "<group>"; };
+		30BF7BBAA5C8AA38DEE04B5D /* UnitReaderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnitReaderView.swift; sourceTree = "<group>"; };
+		3ECCC39A17560B1FE3B167AF /* StatsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsView.swift; sourceTree = "<group>"; };
+		42B53893AF5E72596CCCE7C8 /* LearnView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LearnView.swift; sourceTree = "<group>"; };
+		488176B35249281C677DFCA2 /* StudyStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StudyStore.swift; sourceTree = "<group>"; };
+		753F96CBDACAF7F17CFFA348 /* StudyIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StudyIntents.swift; sourceTree = "<group>"; };
+		799B3FA953A0CB45F7511A1E /* StudySession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StudySession.swift; sourceTree = "<group>"; };
+		7D7B3D7C2CF37D7674529E9A /* Reminders.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Reminders.swift; sourceTree = "<group>"; };
+		85DD5B22FC7D3BE5693E4C20 /* RemoteDocumentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteDocumentView.swift; sourceTree = "<group>"; };
+		89C688C66E11DC9E4D332600 /* ContentLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentLoader.swift; sourceTree = "<group>"; };
+		91306EA01DB16AC620BF5B71 /* StudyRecord.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StudyRecord.swift; sourceTree = "<group>"; };
+		92FFC7A34F2F8C7981F31C2D /* CodingAcademyWidgets.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = CodingAcademyWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		9583D8D462124932196C41BC /* Components.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Components.swift; sourceTree = "<group>"; };
+		9CAF54F0C7662FA92BEE0250 /* StudyCore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = StudyCore; path = Packages/StudyCore; sourceTree = SOURCE_ROOT; };
+		A5531804A9CF065454BC50DD /* GradeBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GradeBar.swift; sourceTree = "<group>"; };
+		A8368CC0D9648C8B04266BE6 /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
+		AFEB4079DD8D17C5A8397FBC /* TodayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodayView.swift; sourceTree = "<group>"; };
+		B20941C35F819690D22EAE71 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		B3F3E2A0230346F80A039B50 /* StudySessionActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StudySessionActivity.swift; sourceTree = "<group>"; };
+		C61C5064F71886539B60D776 /* StudyWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StudyWidget.swift; sourceTree = "<group>"; };
+		CE1FEB6E88FD1AB3DBB5FA00 /* RemoteLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteLoader.swift; sourceTree = "<group>"; };
+		D4C487DAA3B8161A48F9D2D8 /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
+		D945AF41BC72CF08C20A550C /* Preferences.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Preferences.swift; sourceTree = "<group>"; };
+		DE4835972C0AE11937E2B821 /* CodingAcademy.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = CodingAcademy.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		E525F0FAB4475661E7A8616C /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		E79CEED9655D261E626C4635 /* TrackView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackView.swift; sourceTree = "<group>"; };
+		ED23E6FE5679602E54BFD681 /* MarkdownCore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = MarkdownCore; path = ../MarkdownViewer/Packages/MarkdownCore; sourceTree = SOURCE_ROOT; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		91B6661FABE34135BC039912 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1FFC32A5431104FCAF5758B1 /* StudyCore in Frameworks */,
+				B66B7AEF486D5DDBBC3B9123 /* SwiftUI.framework in Frameworks */,
+				0D93F1B264937B30CF66DB44 /* WidgetKit.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B1E98DC5961555E2022F8FA1 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B7E857267300F19C1F21A284 /* StudyCore in Frameworks */,
+				B28AB26788331DE1F947E353 /* MarkdownCore in Frameworks */,
+				FB7D55731955D8A775AE39DF /* MarkdownRendering in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		2E60EEB7677BA98EF6A76E07 /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				1EB5A4F8E3A145B0F5EEA89C /* CodingAcademyApp.swift */,
+				D7EA3AC8B6029986A5AC7C6F /* Intents */,
+				A731022D3018CCDA3430C1B0 /* Model */,
+				7C702B73284A13C3FD79148E /* Views */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		3AB79342D46B8CFF1723B1F2 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				3CE83E453FB4C00774C93425 /* Resources */,
+				2E60EEB7677BA98EF6A76E07 /* Sources */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		3CE83E453FB4C00774C93425 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				E525F0FAB4475661E7A8616C /* Assets.xcassets */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		61B2823F277665D385C5B755 /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				ED23E6FE5679602E54BFD681 /* MarkdownCore */,
+				03CCD2B9035E08C5734147A6 /* MarkdownRendering */,
+				9CAF54F0C7662FA92BEE0250 /* StudyCore */,
+			);
+			path = Packages;
+			sourceTree = "<group>";
+		};
+		7C702B73284A13C3FD79148E /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				9583D8D462124932196C41BC /* Components.swift */,
+				A5531804A9CF065454BC50DD /* GradeBar.swift */,
+				42B53893AF5E72596CCCE7C8 /* LearnView.swift */,
+				27C22ADA95BFF6C14A761FA8 /* PracticeView.swift */,
+				85DD5B22FC7D3BE5693E4C20 /* RemoteDocumentView.swift */,
+				B20941C35F819690D22EAE71 /* SettingsView.swift */,
+				3ECCC39A17560B1FE3B167AF /* StatsView.swift */,
+				AFEB4079DD8D17C5A8397FBC /* TodayView.swift */,
+				E79CEED9655D261E626C4635 /* TrackView.swift */,
+				30BF7BBAA5C8AA38DEE04B5D /* UnitReaderView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		9D8E7D1CDA6046AAF1CEAC07 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				060F67523E74F5DCB80F4432 /* Assets.xcassets */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		A731022D3018CCDA3430C1B0 /* Model */ = {
+			isa = PBXGroup;
+			children = (
+				89C688C66E11DC9E4D332600 /* ContentLoader.swift */,
+				224BC843AB35721CC4230A01 /* OfflinePack.swift */,
+				D945AF41BC72CF08C20A550C /* Preferences.swift */,
+				7D7B3D7C2CF37D7674529E9A /* Reminders.swift */,
+				CE1FEB6E88FD1AB3DBB5FA00 /* RemoteLoader.swift */,
+				91306EA01DB16AC620BF5B71 /* StudyRecord.swift */,
+				799B3FA953A0CB45F7511A1E /* StudySession.swift */,
+				488176B35249281C677DFCA2 /* StudyStore.swift */,
+			);
+			path = Model;
+			sourceTree = "<group>";
+		};
+		B4F5B0A92A833AB08F4506D0 /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				B3F3E2A0230346F80A039B50 /* StudySessionActivity.swift */,
+				C61C5064F71886539B60D776 /* StudyWidget.swift */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		B842B06ECC13C0B2F3E2E585 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				A8368CC0D9648C8B04266BE6 /* SwiftUI.framework */,
+				D4C487DAA3B8161A48F9D2D8 /* WidgetKit.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		C73BAF90CE096105E25844D7 /* Widgets */ = {
+			isa = PBXGroup;
+			children = (
+				9D8E7D1CDA6046AAF1CEAC07 /* Resources */,
+				B4F5B0A92A833AB08F4506D0 /* Sources */,
+			);
+			path = Widgets;
+			sourceTree = "<group>";
+		};
+		D7EA3AC8B6029986A5AC7C6F /* Intents */ = {
+			isa = PBXGroup;
+			children = (
+				753F96CBDACAF7F17CFFA348 /* StudyIntents.swift */,
+			);
+			path = Intents;
+			sourceTree = "<group>";
+		};
+		E2FD1B0CDF994B472955D883 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				DE4835972C0AE11937E2B821 /* CodingAcademy.app */,
+				92FFC7A34F2F8C7981F31C2D /* CodingAcademyWidgets.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		FFAB13E51F78CDB981C37A1E = {
+			isa = PBXGroup;
+			children = (
+				009742C922F9F9AAFD8CAE46 /* Content */,
+				3AB79342D46B8CFF1723B1F2 /* App */,
+				61B2823F277665D385C5B755 /* Packages */,
+				C73BAF90CE096105E25844D7 /* Widgets */,
+				B842B06ECC13C0B2F3E2E585 /* Frameworks */,
+				E2FD1B0CDF994B472955D883 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		91111F94967E48F48D3B53A2 /* CodingAcademy */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C53A44A5E6778860161A3A99 /* Build configuration list for PBXNativeTarget "CodingAcademy" */;
+			buildPhases = (
+				EF54D5FDCB623D20669CE91C /* Sources */,
+				00C2A9350150ACB3B003F352 /* Resources */,
+				B1E98DC5961555E2022F8FA1 /* Frameworks */,
+				E18F011EAC6F155B889F7E20 /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				F188329E738F9570DDB0E51E /* PBXTargetDependency */,
+			);
+			name = CodingAcademy;
+			packageProductDependencies = (
+				A2D5D3EA4FF4D163C16B193B /* StudyCore */,
+				A73CBFA6F464F335485B0EEF /* MarkdownCore */,
+				752E2966A28ED7A58112A18E /* MarkdownRendering */,
+			);
+			productName = CodingAcademy;
+			productReference = DE4835972C0AE11937E2B821 /* CodingAcademy.app */;
+			productType = "com.apple.product-type.application";
+		};
+		ED4E39B88ECB47A6708C63E8 /* CodingAcademyWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A460501567C831C61DE85287 /* Build configuration list for PBXNativeTarget "CodingAcademyWidgets" */;
+			buildPhases = (
+				DF5CE420E8605561D549A6D1 /* Sources */,
+				6EEF0D89213E6BF64949B5E1 /* Resources */,
+				91B6661FABE34135BC039912 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = CodingAcademyWidgets;
+			packageProductDependencies = (
+				8E582381E3C55BA13BD426C4 /* StudyCore */,
+			);
+			productName = CodingAcademyWidgets;
+			productReference = 92FFC7A34F2F8C7981F31C2D /* CodingAcademyWidgets.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		79194021FA8E8F4EB8700BCB /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					91111F94967E48F48D3B53A2 = {
+						DevelopmentTeam = V66D58V2S8;
+						ProvisioningStyle = Automatic;
+					};
+					ED4E39B88ECB47A6708C63E8 = {
+						DevelopmentTeam = V66D58V2S8;
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 5AFF8E58E3B6EAD7BFFC8451 /* Build configuration list for PBXProject "CodingAcademy" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = FFAB13E51F78CDB981C37A1E;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				32EA180CD6E9F5C737AE84D8 /* XCLocalSwiftPackageReference "../MarkdownViewer/Packages/MarkdownCore" */,
+				8318B9CB19D78B4B01BF31B5 /* XCLocalSwiftPackageReference "../MarkdownViewer/Packages/MarkdownRendering" */,
+				5B6EFB1B972F898A65BE39FE /* XCLocalSwiftPackageReference "Packages/StudyCore" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = E2FD1B0CDF994B472955D883 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				91111F94967E48F48D3B53A2 /* CodingAcademy */,
+				ED4E39B88ECB47A6708C63E8 /* CodingAcademyWidgets */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		00C2A9350150ACB3B003F352 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7F9EB1E4F069D32F8F3A147F /* Assets.xcassets in Resources */,
+				557BF385671424DBC498FD04 /* Content in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		6EEF0D89213E6BF64949B5E1 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C03486C7CC49D359140AF148 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		DF5CE420E8605561D549A6D1 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0953807D87AFDBDBA9B5F2D0 /* StudySessionActivity.swift in Sources */,
+				7FAC9BD54AF2ACF341B3BB93 /* StudyWidget.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		EF54D5FDCB623D20669CE91C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				87B3B0A93F1DF66AB1EFAC57 /* CodingAcademyApp.swift in Sources */,
+				EDD7F6FD88116A4FB5512E04 /* Components.swift in Sources */,
+				96FDEC5FD15C00EC044EAD2A /* ContentLoader.swift in Sources */,
+				D7C87887551CB15D96B7DD2C /* GradeBar.swift in Sources */,
+				DCA330499A015943AB7428DE /* LearnView.swift in Sources */,
+				3D69487690F74D26E288F9C8 /* OfflinePack.swift in Sources */,
+				0B9BEAD8B9F78B05B008595A /* PracticeView.swift in Sources */,
+				E9BE53D37B66943EE0025256 /* Preferences.swift in Sources */,
+				472EEA45FBA8FFD6FD76ECA0 /* Reminders.swift in Sources */,
+				1EB34076075F4F54A7BAB754 /* RemoteDocumentView.swift in Sources */,
+				D4A914FB17A75E39EB920A8A /* RemoteLoader.swift in Sources */,
+				78B8E91B718F2F5AB84FD8B7 /* SettingsView.swift in Sources */,
+				C2732C667CF4622F0467E4F4 /* StatsView.swift in Sources */,
+				B65E0A7EED6DA7C401828447 /* StudyIntents.swift in Sources */,
+				1206DE369F9C2C1EA12EA365 /* StudyRecord.swift in Sources */,
+				E92BF0BF7733B7A8E7459CC5 /* StudySession.swift in Sources */,
+				022FCD6DD3015C1B55F965B5 /* StudyStore.swift in Sources */,
+				DBDC3D0A1F3E1739CDC94A2D /* TodayView.swift in Sources */,
+				5D67BC0C947859264639F69F /* TrackView.swift in Sources */,
+				E25DC8D2E8BEE65E702BAF17 /* UnitReaderView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		F188329E738F9570DDB0E51E /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = ED4E39B88ECB47A6708C63E8 /* CodingAcademyWidgets */;
+			targetProxy = CD1E3906850E59EE89FA6836 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		21779B5107791CEA6562FB57 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = V66D58V2S8;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MACOSX_DEPLOYMENT_TARGET = 15.0;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = auto;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		2A2F2614E32766CF3ED0ACB1 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = "App/CodingAcademy-iOS.entitlements";
+				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = "App/CodingAcademy-macOS.entitlements";
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_PREVIEWS = YES;
+				INFOPLIST_FILE = App/Info.plist;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.education";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.codingacademy.CodingAcademy;
+				PRODUCT_NAME = "Coding Academy";
+				SDKROOT = auto;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		38905ADB67733BDFAA41BB2B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = V66D58V2S8;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MACOSX_DEPLOYMENT_TARGET = 15.0;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = auto;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		8A3D75B543FC03504059BF59 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = "App/CodingAcademy-iOS.entitlements";
+				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = "App/CodingAcademy-macOS.entitlements";
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_PREVIEWS = YES;
+				INFOPLIST_FILE = App/Info.plist;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.education";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.codingacademy.CodingAcademy;
+				PRODUCT_NAME = "Coding Academy";
+				SDKROOT = auto;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		B65CD51E3A907C320D0DAC65 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Widgets/Widgets.entitlements;
+				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = "Widgets/Widgets-macOS.entitlements";
+				ENABLE_HARDENED_RUNTIME = YES;
+				INFOPLIST_FILE = Widgets/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.codingacademy.CodingAcademy.Widgets;
+				PRODUCT_NAME = CodingAcademyWidgets;
+				SDKROOT = auto;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		F2B0EAADC46503D13D7CDA58 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Widgets/Widgets.entitlements;
+				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = "Widgets/Widgets-macOS.entitlements";
+				ENABLE_HARDENED_RUNTIME = YES;
+				INFOPLIST_FILE = Widgets/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.codingacademy.CodingAcademy.Widgets;
+				PRODUCT_NAME = CodingAcademyWidgets;
+				SDKROOT = auto;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		5AFF8E58E3B6EAD7BFFC8451 /* Build configuration list for PBXProject "CodingAcademy" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				38905ADB67733BDFAA41BB2B /* Debug */,
+				21779B5107791CEA6562FB57 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		A460501567C831C61DE85287 /* Build configuration list for PBXNativeTarget "CodingAcademyWidgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F2B0EAADC46503D13D7CDA58 /* Debug */,
+				B65CD51E3A907C320D0DAC65 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		C53A44A5E6778860161A3A99 /* Build configuration list for PBXNativeTarget "CodingAcademy" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				2A2F2614E32766CF3ED0ACB1 /* Debug */,
+				8A3D75B543FC03504059BF59 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		32EA180CD6E9F5C737AE84D8 /* XCLocalSwiftPackageReference "../MarkdownViewer/Packages/MarkdownCore" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../MarkdownViewer/Packages/MarkdownCore;
+		};
+		5B6EFB1B972F898A65BE39FE /* XCLocalSwiftPackageReference "Packages/StudyCore" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/StudyCore;
+		};
+		8318B9CB19D78B4B01BF31B5 /* XCLocalSwiftPackageReference "../MarkdownViewer/Packages/MarkdownRendering" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../MarkdownViewer/Packages/MarkdownRendering;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		752E2966A28ED7A58112A18E /* MarkdownRendering */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = MarkdownRendering;
+		};
+		8E582381E3C55BA13BD426C4 /* StudyCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = StudyCore;
+		};
+		A2D5D3EA4FF4D163C16B193B /* StudyCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = StudyCore;
+		};
+		A73CBFA6F464F335485B0EEF /* MarkdownCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = MarkdownCore;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 79194021FA8E8F4EB8700BCB /* Project object */;
+}

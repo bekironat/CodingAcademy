@@ -1,0 +1,79 @@
+{
+  "languages": [
+    {
+      "id": "rust",
+      "name": "Rust",
+      "systemImage": "gearshape.2",
+      "color": "orange",
+      "version": "Rust 1.100 · 2024 edition",
+      "category": "language",
+      "tracks": [
+        { "kind": "intro", "file": "rust/intro", "title": "Rust from Zero" },
+        { "kind": "cheatsheet", "file": "rust/cheatsheet", "title": "Rust Cheat Sheet" },
+        { "kind": "interview", "file": "rust/interview", "title": "Rust Interview Guide" },
+        { "kind": "deepDive", "file": "rust/deep-dive", "title": "Rust Deep Dive", "answers": "rust/deep-dive-answers",
+          "exercises": "rust/deep-dive-exercises", "cardExamples": "rust/deep-dive-card-examples" }
+      ]
+    },
+    {
+      "id": "csharp",
+      "name": "C#",
+      "systemImage": "number",
+      "color": "purple",
+      "version": "C# 14 · .NET 10 LTS (C# 15 notes)",
+      "category": "language",
+      "tracks": [
+        { "kind": "intro", "file": "csharp/intro", "title": "C# from Zero" },
+        { "kind": "cheatsheet", "file": "csharp/cheatsheet", "title": "C# Cheat Sheet" },
+        { "kind": "interview", "file": "csharp/interview", "title": "C# Interview Guide" },
+        { "kind": "deepDive", "file": "csharp/deep-dive", "title": "C# Deep Dive", "answers": "csharp/deep-dive-answers",
+          "exercises": "csharp/deep-dive-exercises", "cardExamples": "csharp/deep-dive-card-examples" }
+      ]
+    },
+    {
+      "id": "unity",
+      "name": "Unity",
+      "systemImage": "cube",
+      "color": "indigo",
+      "version": "Unity 6 · 6.3 LTS and later",
+      "category": "engine",
+      "tracks": [
+        { "kind": "intro", "file": "unity/intro", "title": "Unity from Zero" },
+        { "kind": "cheatsheet", "file": "unity/cheatsheet", "title": "Unity Cheat Sheet" },
+        { "kind": "interview", "file": "unity/interview", "title": "Unity Interview Guide" },
+        { "kind": "deepDive", "file": "unity/deep-dive", "title": "Unity Deep Dive", "answers": "unity/deep-dive-answers",
+          "exercises": "unity/deep-dive-exercises", "cardExamples": "unity/deep-dive-card-examples" }
+      ]
+    },
+    {
+      "id": "unreal",
+      "name": "Unreal Engine",
+      "systemImage": "gamecontroller",
+      "color": "teal",
+      "version": "Unreal Engine 5.8",
+      "category": "engine",
+      "tracks": [
+        { "kind": "intro", "file": "unreal/intro", "title": "Unreal Engine from Zero" },
+        { "kind": "cheatsheet", "file": "unreal/cheatsheet", "title": "Unreal Engine Cheat Sheet" },
+        { "kind": "interview", "file": "unreal/interview", "title": "Unreal Engine Interview Guide" },
+        { "kind": "deepDive", "file": "unreal/deep-dive", "title": "Unreal Engine Deep Dive", "answers": "unreal/deep-dive-answers",
+          "exercises": "unreal/deep-dive-exercises", "cardExamples": "unreal/deep-dive-card-examples" }
+      ]
+    },
+    {
+      "id": "godot",
+      "name": "Godot",
+      "systemImage": "triangle",
+      "color": "blue",
+      "version": "Godot 4.7 (4.4 and later)",
+      "category": "engine",
+      "tracks": [
+        { "kind": "intro", "file": "godot/intro", "title": "Godot from Zero" },
+        { "kind": "cheatsheet", "file": "godot/cheatsheet", "title": "Godot Cheat Sheet" },
+        { "kind": "interview", "file": "godot/interview", "title": "Godot Interview Guide" },
+        { "kind": "deepDive", "file": "godot/deep-dive", "title": "Godot Deep Dive", "answers": "godot/deep-dive-answers",
+          "exercises": "godot/deep-dive-exercises", "cardExamples": "godot/deep-dive-card-examples" }
+      ]
+    }
+  ]
+}

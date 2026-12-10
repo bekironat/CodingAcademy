@@ -1,0 +1,170 @@
+# Authoring guide
+
+All content is Markdown, rendered by the Markdown Viewer engine (CommonMark + GitHub extensions, callouts, Mermaid, `<details>`, footnotes, math). The app cuts each file into study units by its headings, so the heading layout matters; everything else is free-form.
+
+## The manifest
+
+`Content/languages.json` lists each subject: a programming language or a game engine. Both work the same way; `category` only decides where the subject appears in the app's pickers ("Languages" or "Game Engines").
+
+```json
+{
+  "id": "go",                    // used in every unit ID: never rename it once people have progress
+  "name": "Go",
+  "systemImage": "hare",         // SF Symbol
+  "color": "cyan",               // red orange yellow green mint teal cyan blue indigo purple pink brown
+  "version": "Go 1.27",
+  "category": "language",       // "language" (the default when left out) or "engine"
+  "tracks": [
+    { "kind": "intro",      "file": "go/intro",      "title": "Go from Zero" },
+    { "kind": "cheatsheet", "file": "go/cheatsheet", "title": "Go Cheat Sheet" },
+    { "kind": "interview",  "file": "go/interview",  "title": "Go Interview Guide" },
+    { "kind": "deepDive",   "file": "go/deep-dive",  "title": "Go Deep Dive", "answers": "go/deep-dive-answers",
+      "exercises": "go/deep-dive-exercises", "cardExamples": "go/deep-dive-card-examples" }
+  ]
+}
+```
+
+(JSON has no comments; remove them in the real file.) `file` paths are relative to `Content/`, without `.md`. `answers`, `exercises` and `cardExamples` are optional: a file that is listed but missing is skipped, and the track works without it.
+
+## Heading layout (all four tracks)
+
+```markdown
+# Document title                     ← skipped
+
+Intro paragraph                      ← not shown in the app
+
+## How to use this guide             ← a reference unit (unscheduled)
+
+## Contents                          ← skipped entirely
+
+## Part I — Getting started          ← a group: label "Part I", title "Getting started"
+
+<a id="lesson-01"></a>               ← optional stable ID for the next unit
+### Lesson 01 — Hello, Cargo         ← a unit: label "Lesson 01", title "Hello, Cargo"
+
+#### Any subheading                  ← inside the unit
+
+### 2. Borrowing                     ← numbered units get the label "§2"
+
+## References                        ← a reference unit, shown last
+```
+
+Rules:
+
+- `##` starts a group (part or phase); `###` starts a unit. Use `####` and below inside units.
+- A `##` section with no `###` units under it becomes a single unit (in "Start Here" if it comes before the first group).
+- Sections titled **Contents** are skipped; **How to use this guide**, **References** and **Further reading** become unscheduled reference units.
+- Unit IDs come from an `<a id="...">` anchor right above the heading if there is one, otherwise from the title (without its label). Anchor every lesson and lecture so you can retitle them freely.
+- Titles: `Label — Title` (em dash with spaces) or `N. Title`.
+- Links between sections: `[lesson 5](#lesson-05)` or a heading slug. Links open the right unit.
+
+Estimated study time comes from the word count (code included): Introduction 40 words/minute, Interview 45, Deep Dive 30. Keep units roughly 10–35 minutes.
+
+## Track conventions
+
+**Introduction**: one concept per lesson; end each with **Try it** exercises and a short **Recap**.
+
+**Cheat Sheet**: dense lookup tables and code; every unit is reference, so it is never scheduled.
+
+**Interview**: each `###` section holds several `####` questions. Put each model answer in a collapsible block, with blank lines around the Markdown inside:
+
+```markdown
+#### What is ownership?
+
+<details>
+<summary>Answer</summary>
+
+Every value has exactly one owner...
+
+</details>
+```
+
+The Practice tab's **Mock Interview** uses these questions: every `####` heading in a section is a question, anything between the heading and the `<details>` block (such as code to read) is shown with it, and the inside of the `<details>` block is the model answer. A heading with no `<details>` block after it is left out. Question IDs come from the heading text, so rewording a question resets its practice history.
+
+**Deep Dive**: each lecture has these `####` sections: You will be able to, Why this matters, Key definitions, How it works, *Subject* example (Rust example, C# example, Unity example, Unreal example, Godot example), Walk through, Pitfall, Verify it, **Check your understanding** (a numbered list), **Discussion question**, Summary.
+
+**Key definitions** become the Practice tab's flashcards: the term on the front, the definition on the back. Write them as a bullet list, one term per item, with the term in bold followed by a colon:
+
+```markdown
+#### Key definitions
+
+- **Size**: the number of bytes between consecutive elements in an array of the type.
+- **Niche**: a bit pattern a type can never hold.
+```
+
+A `#####` heading per term with the definition below it works too. A card's ID is `<lecture ID>#card-<term as a slug>` (`rust/deepDive/lecture-01#card-size`), so renaming a term resets that card's schedule; editing the definition doesn't.
+
+## Current subjects
+
+| ID | Category | Targets | Intro | Cheat sheet | Interview | Deep Dive |
+|---|---|---|---|---|---|---|
+| `rust` | language | Rust 1.100, 2024 edition | 20 lessons | 23 sections | 30 sections | 13 lectures |
+| `csharp` | language | C# 14 / .NET 10 LTS, C# 15 notes | 20 lessons | 27 sections | 30 sections | 13 lectures |
+| `unity` | engine | Unity 6 (6.3 LTS and later), URP, Input System | 20 lessons | 23 sections | 30 sections | 13 lectures |
+| `unreal` | engine | Unreal Engine 5.8, C++ and Blueprints | 20 lessons | 25 sections | 30 sections | 13 lectures |
+| `godot` | engine | Godot 4.7 (4.4 and later), GDScript with C# notes | 20 lessons | 25 sections | 30 sections | 13 lectures |
+
+Code blocks use the fence language of the subject (`rust`, `csharp`, `cpp`, `gdscript`, `glsl`, `hlsl`, `xml`, `bash`); the renderer highlights the languages it knows and shows others as plain monospaced text.
+
+## Model answers for the Deep Dive
+
+The answers live in a separate file so lecture files stay clean:
+
+```markdown
+## lecture-03                        ← the lecture's anchor
+### Check your understanding         ← same text as the lecture's question heading
+1. ...                               ← one numbered answer per question
+### Discussion question
+...
+```
+
+The app shows each answer block right after its question section, behind **Show Answers**. The tests fail if an answer heading doesn't match a question heading, if a lecture is missing answers, or if the numbers of questions and answers differ.
+
+## Exercises for the Deep Dive
+
+`<id>/deep-dive-exercises.md` holds multiple-choice exercises, checked by the app. They are shown at the end of each lecture and in the Practice tab's **Exercises** session:
+
+````markdown
+## lecture-01                         ← the lecture's anchor (or its unit ID)
+
+### Predict the output                ← one exercise; the heading is its title
+
+```rust
+println!("{}", std::mem::size_of::<Option<&u8>>());
+```
+
+- [ ] 1
+- [x] 8                               ← exactly one option is checked: the right answer
+- [ ] 16
+
+`&u8` is never null, so `None` uses the null niche and the option stays 8 bytes.   ← the explanation
+````
+
+Everything between the `###` heading and the option list is the question; everything after the list is the explanation shown once the reader answers. Give each lecture at least two exercises and vary the position of the right answer. Exercise IDs are `<lecture ID>#ex-<n>`, numbered in file order, so add new exercises at the end of a lecture's list.
+
+## Card examples for the Deep Dive
+
+`<id>/deep-dive-card-examples.md` gives each flashcard an example, shown under the definition when the card is flipped:
+
+````markdown
+## lecture-01                         ← the lecture's anchor
+
+### Size                              ← the term exactly as in Key definitions
+
+```rust
+#[repr(C)] struct Record { a: u8, b: u32 }
+assert_eq!(std::mem::size_of::<Record>(), 8);
+```
+
+Optional caption or text diagram.
+````
+
+## Checking your work
+
+```bash
+cd Packages/StudyCore && swift test
+```
+
+`ManifestTests` checks every language: all four files exist and parse into unique, non-overlapping units, and references come last. Add a few language-specific expectations (unit counts, first IDs) to `CatalogTests.swift` when you add a language.
+
+`PracticeContentTests` checks the practice material of every subject: each lecture has at least three Key definitions, each interview guide has at least 50 questions with answers, and every deep-dive track declares its exercises and card-examples files. When those files exist it parses them and fails on any problem: an unknown lecture anchor, an exercise without exactly one checked option among at least two, a lecture with fewer than two exercises, an example for a term that isn't a card, a duplicate example, or a card without an example. When a file doesn't exist yet, it is skipped.

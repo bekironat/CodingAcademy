@@ -1,0 +1,126 @@
+# Coding Academy
+
+A daily study app for programming languages and game engines, for iPhone, iPad and Mac. It is built on the same design as Swift Academy and renders its lessons with the Markdown Viewer engine.
+
+Every subject has four tracks, each written as one Markdown file:
+
+| Track | What it is | Scheduled? |
+|---|---|---|
+| **Introduction** | A beginner's course, lesson by lesson | Yes |
+| **Cheat Sheet** | Syntax and library lookup, one section per topic | No, browse it any time |
+| **Interview** | Interview questions with model answers behind **Answer** | Yes, with spaced reviews |
+| **Deep Dive** | Lectures on how the language or engine works underneath, with model answers behind **Show Answers** and exercises at the end | Yes, with reviews when you grade a lecture Partly or Missed |
+
+Subjects are grouped as **Languages** and **Game Engines**:
+
+| Subject | Category | Targets | Intro | Cheat Sheet | Interview | Deep Dive |
+|---|---|---|---|---|---|---|
+| **Rust** | Language | Rust 1.100, 2024 edition | 20 lessons | 23 sections | 30 sections | 13 lectures |
+| **C#** | Language | C# 14 on .NET 10 LTS, with C# 15 / .NET 11 notes | 20 lessons | 27 sections | 30 sections | 13 lectures |
+| **Unity** | Game Engine | Unity 6 (6.3 LTS and later), URP, Input System | 20 lessons | 23 sections | 30 sections | 13 lectures |
+| **Unreal Engine** | Game Engine | Unreal Engine 5.8, C++ and Blueprints | 20 lessons | 25 sections | 30 sections | 13 lectures |
+| **Godot** | Game Engine | Godot 4.7 (4.4 and later), GDScript with C# notes | 20 lessons | 25 sections | 30 sections | 13 lectures |
+
+The Unity track assumes the first eight C# lessons; the C# Deep Dive covers the .NET runtime, and the Unity Deep Dive covers what's specific to the engine. The Unreal track explains the C++ it uses as it goes; the Godot track teaches GDScript from scratch.
+
+## How the daily plan works
+
+- **Daily goal**: 1 hour by default, for the subject selected in Settings (or with the globe button on the Learn tab, which lists Languages and Game Engines separately).
+- **Introduction first**: by default the introduction gets all new-material time until it's finished. Turn this off in Settings to mix tracks from day one.
+- **Balance**: sliders in Settings set how new-material time is shared between Introduction, Deep Dive and Interview. A finished track hands its time to the others.
+- **Spaced reviews**: up to 10 minutes go to reviews of interview sections you've studied, and of deep-dive lectures you graded **Partly** or **Missed**. Intervals are 1, 4, 10, 25 and 60 days.
+- **Recall grading**: after a lecture's model answers and at the end of each review, grade yourself **Missed / Partly / Got It**. Got It moves the unit to the next interval, Partly repeats the current one, Missed brings it back tomorrow. Exercise results and mock-interview grades count too (the lowest grade of the day wins); flashcard grades have their own schedule.
+- **A stable plan**: each day's plan depends only on what you finished *before* that day, so it doesn't move while you tick items off, and every device computes the same plan.
+- Lessons are never split; the last track of the day fills what's left of the hour, but always gets at least one unit.
+- **Streaks**, **progress**, **reminders**, the **widget** and **iCloud sync** work as in Swift Academy.
+
+## Features
+
+- **Today**: progress ring, streak and the day's items, grouped by track, with check-off buttons.
+- **Learn**: the subject's home, with its four tracks, progress in each, and "Continue" links to the next unit of each track.
+- **Track lists**: every lesson, section or lecture grouped by part, with search.
+- **Reader**: the Markdown Viewer renderer (syntax-highlighted Rust, tables, callouts, Mermaid diagrams, collapsible `<details>` answers), links between sections, previous/next navigation (on the Mac also ⌥⌘← / ⌥⌘→), text size, wrap and line-number options. Links to Markdown on the web (GitHub READMEs, raw `.md` files) open inside the app; other web pages open in the browser.
+- **Practice**: short sessions on what you've studied, for the current subject or for all subjects:
+  - **Flashcards** from each lecture's Key definitions, with code or diagram examples when the subject has a card-examples file. Cards have their own spaced schedule (1, 3, 7, 16, 35 and 80 days; a missed card comes back tomorrow), up to 10 new cards a day from lectures you've studied. The session menu has **Start Over**, **Practice All Studied Cards** (up to 30, last missed first) and **Reset Card Progress**.
+  - **Mock Interview**: random questions from the interview guide against a timer (3–15 questions, 1–5 minutes each). Answer out loud, reveal the model answer and grade yourself; missed or half-known questions come first next time.
+  - **Exercises**: up to ten predict-the-output and multiple-choice questions from lectures you've studied, checked by the app. Each lecture's exercises are also at the end of the lecture.
+- **Progress**: streaks, time studied, per-track forecasts with finish dates, the last 14 days, a 12-week heat map and progress per part.
+- **Offline Reading** (Settings): downloads the Markdown documents on the web that lessons link to, after a confirmation, so they open without a connection.
+- **Shortcuts and Siri**: *Start Today's Session* opens the next item of today's plan, *Quiz Me* starts flashcards, a mock interview or exercises, and *Today's Study Progress* says how far along today's plan is without opening the app.
+- **Live Activity** (iPhone): *Start Study Session* on Today shows the current item, items done and minutes left on the Lock Screen and in the Dynamic Island; it ends by itself when the plan is done.
+
+## Layout
+
+```
+Content/
+  languages.json             The list of subjects (languages and engines) and their files
+  rust/intro.md              Introduction
+  rust/cheatsheet.md         Cheat Sheet
+  rust/interview.md          Interview guide (answers inline in <details>)
+  rust/deep-dive.md          Deep Dive lectures
+  rust/deep-dive-answers.md  Model answers for the Deep Dive questions
+  rust/deep-dive-exercises.md       Multiple-choice exercises per lecture (optional)
+  rust/deep-dive-card-examples.md   Code or diagram examples for the flashcards (optional)
+  csharp/, unity/, unreal/, godot/   The same files for each other subject
+docs/AUTHORING.md            How to write content and add a language or engine
+Packages/StudyCore/          Pure Swift: manifest, splits files into units, daily planner, recall grades, flashcards,
+                             interview questions, exercises, streaks, widget snapshot (tested)
+App/Sources/Model/           SwiftData records, study store, preferences, reminders, content loader, offline pack,
+                             study session (Live Activity)
+App/Sources/Views/           Today, Learn, Practice, track lists, reader, progress, settings
+App/Sources/Intents/         App Intents and App Shortcuts
+Widgets/Sources/             WidgetKit extension: the Today widget and the study-session Live Activity
+project.yml                  XcodeGen spec (CodingAcademy.xcodeproj is generated from it)
+```
+
+The `MarkdownCore` and `MarkdownRendering` packages come from `~/Claude/MarkdownViewer/Packages` and are referenced by relative path, exactly as in Swift Academy, so the folders must stay side by side:
+
+```
+~/Claude/MarkdownViewer
+~/Claude/SwiftAcademy
+~/Claude/CodingAcademy
+```
+
+## Build
+
+```bash
+cd ~/Claude/CodingAcademy
+xcodegen generate
+open CodingAcademy.xcodeproj
+```
+
+Signing uses the same team as Swift Academy (`DEVELOPMENT_TEAM` in `project.yml`). The identifiers are new, so Xcode's automatic signing registers them on first build:
+
+- bundle ID `app.codingacademy.CodingAcademy` (widget: `app.codingacademy.CodingAcademy.Widgets`)
+- iCloud container `iCloud.app.codingacademy.CodingAcademy`
+- App Group `group.app.codingacademy.CodingAcademy`
+- URL scheme `codingacademy://`
+
+Simulator builds run without a team. Without a signed iCloud capability, progress is stored on the device only.
+
+Tests:
+
+```bash
+cd Packages/StudyCore && swift test
+```
+
+The catalog and answer tests run against every language in `Content/languages.json`, so they catch structural mistakes as soon as you add or edit content.
+
+## Adding a language or game engine
+
+Adding a subject is a content change; no Swift code changes are needed. Set `"category": "engine"` for a game engine; languages can leave it out. See [docs/AUTHORING.md](docs/AUTHORING.md). In short:
+
+1. Create `Content/<id>/` with `intro.md`, `cheatsheet.md`, `interview.md`, `deep-dive.md` and optionally `deep-dive-answers.md`, `deep-dive-exercises.md` and `deep-dive-card-examples.md`, following the authoring guide.
+2. Add an entry to `Content/languages.json` (with `"category": "engine"` for an engine).
+3. Run `swift test` in `Packages/StudyCore`, then build.
+
+Progress is stored per unit ID (`rust/intro/lesson-05`), so subjects never interfere with each other, and switching subject keeps your progress in each.
+
+## Updating content
+
+Unit IDs are stable across revisions:
+
+- lessons and lectures are identified by their `<a id="...">` anchors (`lesson-05`, `lecture-03`);
+- interview and cheat-sheet sections by their title without the number.
+
+Keep anchors when you edit a file and progress carries over. Renaming an interview section's title resets that section's progress. Practice items are identified inside their unit: flashcards by their term, interview questions by their text and exercises by their position, so renaming a term or rewording a question resets only that item's practice history.

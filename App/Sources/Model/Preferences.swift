@@ -1,0 +1,71 @@
+import Foundation
+import Observation
+import StudyCore
+import SwiftUI
+
+/// The study plan settings sync through iCloud key-value storage so every device plans the same day.
+/// Reminder time and reading options stay on each device.
+@MainActor
+@Observable
+final class Preferences {
+    private static let planKey = "planSettings"
+    private let defaults = UserDefaults.standard
+    private let cloud = NSUbiquitousKeyValueStore.default
+
+    var plan: PlanSettings {
+        didSet {
+            guard plan != oldValue, let data = try? JSONEncoder().encode(plan) else { return }
+            defaults.set(data, forKey: Self.planKey)
+            cloud.set(data, forKey: Self.planKey)
+        }
+    }
+
+    var remindersEnabled: Bool { didSet { defaults.set(remindersEnabled, forKey: "remindersEnabled") } }
+    /// Minutes after midnight.
+    var reminderMinute: Int { didSet { defaults.set(reminderMinute, forKey: "reminderMinute") } }
+
+    var textSizeIndex: Int { didSet { defaults.set(textSizeIndex, forKey: "textSizeIndex") } }
+    var wrapCode: Bool { didSet { defaults.set(wrapCode, forKey: "wrapCode") } }
+    var showLineNumbers: Bool { didSet { defaults.set(showLineNumbers, forKey: "showLineNumbers") } }
+
+    static let textSizes: [DynamicTypeSize] = [.xSmall, .small, .medium, .large, .xLarge, .xxLarge, .xxxLarge, .accessibility1, .accessibility2]
+
+    init() {
+        let local = defaults.data(forKey: Self.planKey)
+        let synced = NSUbiquitousKeyValueStore.default.data(forKey: Self.planKey)
+        plan = (synced ?? local).flatMap { try? JSONDecoder().decode(PlanSettings.self, from: $0) } ?? .default
+        remindersEnabled = defaults.bool(forKey: "remindersEnabled")
+        reminderMinute = defaults.object(forKey: "reminderMinute") as? Int ?? 19 * 60
+        textSizeIndex = defaults.object(forKey: "textSizeIndex") as? Int ?? 3
+        wrapCode = defaults.bool(forKey: "wrapCode")
+        showLineNumbers = defaults.bool(forKey: "showLineNumbers")
+        cloud.synchronize()
+    }
+
+    /// Picks up plan changes made on another device.
+    func observeCloudChanges() async {
+        for await _ in NotificationCenter.default.notifications(named: NSUbiquitousKeyValueStore.didChangeExternallyNotification) {
+            if let data = cloud.data(forKey: Self.planKey),
+               let synced = try? JSONDecoder().decode(PlanSettings.self, from: data), synced != plan {
+                plan = synced
+            }
+        }
+    }
+
+    var dynamicTypeSize: DynamicTypeSize {
+        Self.textSizes[min(max(textSizeIndex, 0), Self.textSizes.count - 1)]
+    }
+
+    func increaseText() { textSizeIndex = min(textSizeIndex + 1, Self.textSizes.count - 1) }
+    func decreaseText() { textSizeIndex = max(textSizeIndex - 1, 0) }
+
+    var reminderTime: Date {
+        get {
+            Calendar.current.date(bySettingHour: reminderMinute / 60, minute: reminderMinute % 60, second: 0, of: .now) ?? .now
+        }
+        set {
+            let c = Calendar.current.dateComponents([.hour, .minute], from: newValue)
+            reminderMinute = (c.hour ?? 19) * 60 + (c.minute ?? 0)
+        }
+    }
+}

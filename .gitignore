@@ -1,0 +1,10 @@
+build/
+.build/
+*.xcuserstate
+xcuserdata/
+.DS_Store
+Packages/StudyCore/.build/
+
+.swiftpm/
+*.xcarchive
+DerivedData/

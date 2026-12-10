@@ -1,0 +1,170 @@
+import StudyCore
+import SwiftUI
+
+struct SettingsView: View {
+    @Environment(StudyStore.self) private var store
+    @Environment(Preferences.self) private var preferences
+    @State private var confirmReset = false
+    @State private var notificationsDenied = false
+    @State private var confirmDownload = false
+    private let pack = OfflinePack.shared
+
+    var body: some View {
+        @Bindable var preferences = preferences
+        let plan = preferences.plan
+        Form {
+            Section {
+                Stepper(value: $preferences.plan.dailyMinutes, in: 15...240, step: 15) {
+                    LabeledContent("Daily goal", value: formatMinutes(plan.dailyMinutes))
+                }
+                if store.languages.count > 1 {
+                    Picker("Study", selection: $preferences.plan.language) {
+                        ForEach(store.subjectGroups) { group in
+                            Section(group.category.title) {
+                                ForEach(group.subjects) { language in
+                                    Text(language.name).tag(language.id)
+                                }
+                            }
+                        }
+                    }
+                }
+                Toggle("Finish the introduction first", isOn: $preferences.plan.introFirst)
+                ForEach(TrackKind.scheduled) { kind in
+                    VStack(alignment: .leading, spacing: 4) {
+                        HStack {
+                            Label(kind.title, systemImage: kind.systemImage)
+                            Spacer()
+                            Text(formatMinutes(plan.budget(for: kind)))
+                                .foregroundStyle(.secondary)
+                                .monospacedDigit()
+                        }
+                        Slider(value: Binding(get: { plan.weight(for: kind) },
+                                              set: { preferences.plan.setWeight($0, for: kind) }),
+                               in: 0...1, step: 0.05)
+                            .tint(kind.tint)
+                    }
+                }
+                Toggle("Spaced reviews", isOn: $preferences.plan.reviewsEnabled)
+                if plan.reviewsEnabled {
+                    Stepper(value: $preferences.plan.reviewMinutes, in: 5...30, step: 5) {
+                        LabeledContent("Review time", value: formatMinutes(plan.reviewMinutes))
+                    }
+                }
+            } header: {
+                Text("Daily Plan")
+            } footer: {
+                Text("The sliders set how new-material time is shared between tracks once the introduction is done (or always, if \"Finish the introduction first\" is off). A finished track hands its time to the others. Review time is used only when reviews are due: interview sections, and deep-dive lectures you graded Partly or Missed. Plan settings sync with iCloud, and changes apply to today's plan right away.")
+            }
+
+            Section {
+                Toggle("Daily reminder", isOn: $preferences.remindersEnabled)
+                if preferences.remindersEnabled {
+                    DatePicker("Time", selection: $preferences.reminderTime, displayedComponents: .hourAndMinute)
+                }
+                if notificationsDenied {
+                    Text("Notifications are turned off for Coding Academy in System Settings.")
+                        .font(.caption)
+                        .foregroundStyle(.red)
+                }
+            } header: {
+                Text("Reminders")
+            } footer: {
+                Text("You're reminded only on days when your goal isn't done yet.")
+            }
+            .onChange(of: preferences.remindersEnabled) { _, enabled in
+                guard enabled else { notificationsDenied = false; return }
+                Task {
+                    let granted = await Reminders.requestAuthorization()
+                    notificationsDenied = !granted
+                    store.refresh()
+                }
+            }
+
+            Section("Reading") {
+                #if os(iOS)
+                LabeledContent("Text size") {
+                    HStack(spacing: 16) {
+                        Button { preferences.decreaseText() } label: { Image(systemName: "textformat.size.smaller") }
+                        Button { preferences.increaseText() } label: { Image(systemName: "textformat.size.larger") }
+                    }
+                    .buttonStyle(.borderless)
+                }
+                #endif
+                Toggle("Wrap code", isOn: $preferences.wrapCode)
+                Toggle("Line numbers in code", isOn: $preferences.showLineNumbers)
+            }
+
+            offlineSection
+
+            Section {
+                LabeledContent("iCloud", value: Persistence.iCloudAvailable ? "Signed in" : "Not signed in")
+            } header: {
+                Text("Sync")
+            } footer: {
+                Text("Your progress is stored with SwiftData and synced through your private iCloud database when iCloud is available.")
+            }
+
+            ForEach(store.languages) { language in
+                Section("Content · \(language.name)") {
+                    ForEach(language.trackList) { track in
+                        let catalog = store.catalog[track]
+                        LabeledContent(store.title(of: track), value: track.kind.isScheduled
+                                       ? "\(catalog.studyUnits.count) \(track.kind.unitNoun) · \(formatMinutes(catalog.totalMinutes))"
+                                       : "\(catalog.units.count) sections")
+                    }
+                }
+            }
+
+            Section {
+                Button("Reset All Progress…", role: .destructive) { confirmReset = true }
+            }
+        }
+        .formStyle(.grouped)
+        .navigationTitle("Settings")
+        .confirmationDialog("Download \(pack.urls.count) reference documents?", isPresented: $confirmDownload, titleVisibility: .visible) {
+            Button("Download") { pack.download() }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("These are the Markdown documents on the web that lessons link to, such as READMEs and documentation pages on GitHub. They open from this device when you're offline.")
+        }
+        .confirmationDialog("Reset all progress?", isPresented: $confirmReset, titleVisibility: .visible) {
+            Button("Reset Progress", role: .destructive) { store.resetAllProgress() }
+        } message: {
+            Text("This removes every studied and reviewed mark and every grade on all your devices. It can't be undone.")
+        }
+    }
+
+    private var offlineSection: some View {
+        Section {
+            LabeledContent("Saved", value: "\(pack.savedCount) of \(pack.urls.count)"
+                           + (pack.savedBytes > 0 ? " · " + pack.savedBytes.formatted(.byteCount(style: .file)) : ""))
+            if let progress = pack.progress {
+                VStack(alignment: .leading, spacing: 6) {
+                    ProgressView(value: Double(progress.done), total: Double(max(progress.total, 1)))
+                    Text("Downloading \(progress.done) of \(progress.total)…")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .monospacedDigit()
+                }
+                Button("Stop Download", role: .cancel) { pack.cancel() }
+            } else {
+                Button(pack.savedCount == 0 ? "Download References…" : "Download Again…") { confirmDownload = true }
+                    .disabled(pack.urls.isEmpty)
+                if pack.savedCount > 0 {
+                    Button("Remove Downloads", role: .destructive) { pack.removeAll() }
+                }
+            }
+            if !pack.failed.isEmpty, !pack.isDownloading {
+                Text("\(pack.failed.count) couldn't be downloaded. Check your connection and try again.")
+                    .font(.caption)
+                    .foregroundStyle(.red)
+            }
+        } header: {
+            Text("Offline Reading")
+        } footer: {
+            Text(pack.urls.isEmpty
+                 ? "Lessons don't link to any Markdown documents on the web yet."
+                 : "Lessons in every subject link to \(pack.urls.count) Markdown documents on the web. Download them to read them without a connection. Nothing is downloaded until you ask.")
+        }
+    }
+}
