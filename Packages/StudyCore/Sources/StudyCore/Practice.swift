@@ -479,6 +479,14 @@ extension TrackContent {
                         visit(item.term)
                         item.definitions.forEach(visit)
                     }
+                case .admonition(let admonition):
+                    visit(admonition.title)
+                    visit(admonition.blocks)
+                case .tabs(let tabs, _):
+                    for tab in tabs {
+                        visit(tab.title)
+                        visit(tab.blocks)
+                    }
                 case .codeBlock, .thematicBreak, .html, .frontMatter:
                     break
                 }
