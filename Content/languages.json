@@ -29,51 +29,6 @@
         { "kind": "deepDive", "file": "csharp/deep-dive", "title": "C# Deep Dive", "answers": "csharp/deep-dive-answers",
           "exercises": "csharp/deep-dive-exercises", "cardExamples": "csharp/deep-dive-card-examples" }
       ]
-    },
-    {
-      "id": "unity",
-      "name": "Unity",
-      "systemImage": "cube",
-      "color": "indigo",
-      "version": "Unity 6 · 6.3 LTS and later",
-      "category": "engine",
-      "tracks": [
-        { "kind": "intro", "file": "unity/intro", "title": "Unity from Zero" },
-        { "kind": "cheatsheet", "file": "unity/cheatsheet", "title": "Unity Cheat Sheet" },
-        { "kind": "interview", "file": "unity/interview", "title": "Unity Interview Guide" },
-        { "kind": "deepDive", "file": "unity/deep-dive", "title": "Unity Deep Dive", "answers": "unity/deep-dive-answers",
-          "exercises": "unity/deep-dive-exercises", "cardExamples": "unity/deep-dive-card-examples" }
-      ]
-    },
-    {
-      "id": "unreal",
-      "name": "Unreal Engine",
-      "systemImage": "gamecontroller",
-      "color": "teal",
-      "version": "Unreal Engine 5.8",
-      "category": "engine",
-      "tracks": [
-        { "kind": "intro", "file": "unreal/intro", "title": "Unreal Engine from Zero" },
-        { "kind": "cheatsheet", "file": "unreal/cheatsheet", "title": "Unreal Engine Cheat Sheet" },
-        { "kind": "interview", "file": "unreal/interview", "title": "Unreal Engine Interview Guide" },
-        { "kind": "deepDive", "file": "unreal/deep-dive", "title": "Unreal Engine Deep Dive", "answers": "unreal/deep-dive-answers",
-          "exercises": "unreal/deep-dive-exercises", "cardExamples": "unreal/deep-dive-card-examples" }
-      ]
-    },
-    {
-      "id": "godot",
-      "name": "Godot",
-      "systemImage": "triangle",
-      "color": "blue",
-      "version": "Godot 4.7 (4.4 and later)",
-      "category": "engine",
-      "tracks": [
-        { "kind": "intro", "file": "godot/intro", "title": "Godot from Zero" },
-        { "kind": "cheatsheet", "file": "godot/cheatsheet", "title": "Godot Cheat Sheet" },
-        { "kind": "interview", "file": "godot/interview", "title": "Godot Interview Guide" },
-        { "kind": "deepDive", "file": "godot/deep-dive", "title": "Godot Deep Dive", "answers": "godot/deep-dive-answers",
-          "exercises": "godot/deep-dive-exercises", "cardExamples": "godot/deep-dive-card-examples" }
-      ]
     }
   ]
 }

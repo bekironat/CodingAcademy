@@ -115,7 +115,7 @@ enum Fixtures {
 
 /// Unit counts and first IDs for the other subjects, so accidental restructuring shows up.
 @Suite struct SubjectCatalogTests {
-    @Test(arguments: ["csharp", "unity", "unreal", "godot"])
+    @Test(arguments: ["csharp"])
     func introHasTwentyLessonsInFiveParts(_ id: String) throws {
         let content = try Fixtures.content(id, .intro)
         let lessons = content.catalog.units.filter { $0.label.hasPrefix("Lesson") }
@@ -126,7 +126,7 @@ enum Fixtures {
         #expect(Set(content.catalog.units.filter(\.isReference).map(\.title)) == ["How to use this guide", "References"])
     }
 
-    @Test(arguments: ["csharp", "unity", "unreal", "godot"])
+    @Test(arguments: ["csharp"])
     func deepDiveHasThirteenLecturesInFourPhases(_ id: String) throws {
         let content = try Fixtures.content(id, .deepDive)
         let lectures = content.catalog.units.filter { $0.label.hasPrefix("Lecture") }
@@ -136,7 +136,7 @@ enum Fixtures {
         #expect(lectures.allSatisfy { (10...90).contains($0.minutes) }, "\(lectures.map(\.minutes))")
     }
 
-    @Test(arguments: ["csharp", "unity", "unreal", "godot"])
+    @Test(arguments: ["csharp"])
     func interviewHasThirtyNumberedSections(_ id: String) throws {
         let content = try Fixtures.content(id, .interview)
         let sections = content.catalog.units.filter { $0.label.hasPrefix("§") }
@@ -147,31 +147,21 @@ enum Fixtures {
 
     @Test func cheatSheetsAreAllReference() throws {
         #expect(try Fixtures.content("csharp", .cheatsheet).catalog.units.filter { $0.label.hasPrefix("§") }.count == 27)
-        #expect(try Fixtures.content("unity", .cheatsheet).catalog.units.filter { $0.label.hasPrefix("§") }.count == 23)
-        #expect(try Fixtures.content("unreal", .cheatsheet).catalog.units.filter { $0.label.hasPrefix("§") }.count == 25)
-        #expect(try Fixtures.content("godot", .cheatsheet).catalog.units.filter { $0.label.hasPrefix("§") }.count == 25)
     }
 
     @Test func firstInterviewSectionIDs() throws {
         #expect(try Fixtures.content("csharp", .interview).catalog.units.first { $0.label == "§1" }?.id
                 == "csharp/interview/value-types-and-reference-types")
-        #expect(try Fixtures.content("unity", .interview).catalog.units.first { $0.label == "§1" }?.id
-                == "unity/interview/gameobjects-components-and-composition")
-        #expect(try Fixtures.content("unreal", .interview).catalog.units.first { $0.label == "§1" }?.id
-                == "unreal/interview/uobjects-and-the-reflection-system")
-        #expect(try Fixtures.content("godot", .interview).catalog.units.first { $0.label == "§1" }?.id
-                == "godot/interview/nodes-scenes-and-composition")
     }
 }
 
-/// Languages and game engines are grouped by the manifest's optional `category`.
+/// Subjects are grouped by the manifest's optional `category`.
 @Suite struct CategoryTests {
     @Test func bundledSubjectsAreGrouped() throws {
         let manifest = try Fixtures.manifest.get()
         let groups = manifest.groups
-        #expect(groups.map { $0.category } == [.language, .engine])
+        #expect(groups.map { $0.category } == [.language])
         #expect(groups.first?.subjects.map { $0.id } == ["rust", "csharp"])
-        #expect(groups.last?.subjects.map { $0.id } == ["unity", "unreal", "godot"])
     }
 
     @Test func categoryDefaultsToLanguage() throws {

@@ -472,7 +472,7 @@ private func grade(_ id: String, _ grade: RecallGrade, _ day: Day, source: Recal
         #expect(language == "rust")
     }
 
-    @Test(arguments: [("rust", 56), ("csharp", 68), ("unity", 72), ("unreal", 73), ("godot", 73)])
+    @Test(arguments: [("rust", 56), ("csharp", 68)])
     func deepDiveCardAndExerciseCounts(_ language: String, cards: Int) throws {
         let info = try #require(manifest.language(language))
         var content = try Fixtures.content(language, .deepDive)

@@ -1,6 +1,6 @@
 # Coding Academy
 
-A daily study app for programming languages and game engines, for iPhone, iPad and Mac. It is built on the same design as Swift Academy and renders its lessons with the Markdown Viewer engine.
+A daily study app for programming languages, for iPhone, iPad and Mac. It is built on the same design as Swift Academy and renders its lessons with the Markdown Viewer engine.
 
 Every subject has four tracks, each written as one Markdown file:
 
@@ -9,23 +9,20 @@ Every subject has four tracks, each written as one Markdown file:
 | **Introduction** | A beginner's course, lesson by lesson | Yes |
 | **Cheat Sheet** | Syntax and library lookup, one section per topic | No, browse it any time |
 | **Interview** | Interview questions with model answers behind **Answer** | Yes, with spaced reviews |
-| **Deep Dive** | Lectures on how the language or engine works underneath, with model answers behind **Show Answers** and exercises at the end | Yes, with reviews when you grade a lecture Partly or Missed |
+| **Deep Dive** | Lectures on how the language works underneath, with model answers behind **Show Answers** and exercises at the end | Yes, with reviews when you grade a lecture Partly or Missed |
 
-Subjects are grouped as **Languages** and **Game Engines**:
+Current subjects:
 
 | Subject | Category | Targets | Intro | Cheat Sheet | Interview | Deep Dive |
 |---|---|---|---|---|---|---|
 | **Rust** | Language | Rust 1.100, 2024 edition | 20 lessons | 23 sections | 30 sections | 13 lectures |
 | **C#** | Language | C# 14 on .NET 10 LTS, with C# 15 / .NET 11 notes | 20 lessons | 27 sections | 30 sections | 13 lectures |
-| **Unity** | Game Engine | Unity 6 (6.3 LTS and later), URP, Input System | 20 lessons | 23 sections | 30 sections | 13 lectures |
-| **Unreal Engine** | Game Engine | Unreal Engine 5.8, C++ and Blueprints | 20 lessons | 25 sections | 30 sections | 13 lectures |
-| **Godot** | Game Engine | Godot 4.7 (4.4 and later), GDScript with C# notes | 20 lessons | 25 sections | 30 sections | 13 lectures |
 
-The Unity track assumes the first eight C# lessons; the C# Deep Dive covers the .NET runtime, and the Unity Deep Dive covers what's specific to the engine. The Unreal track explains the C++ it uses as it goes; the Godot track teaches GDScript from scratch.
+Game engines (Unity, Unreal Engine, Godot) live in a separate app, GameDev Academy, built on the same design.
 
 ## How the daily plan works
 
-- **Daily goal**: 1 hour by default, for the subject selected in Settings (or with the globe button on the Learn tab, which lists Languages and Game Engines separately).
+- **Daily goal**: 1 hour by default, for the subject selected in Settings (or with the globe button on the Learn tab).
 - **Introduction first**: by default the introduction gets all new-material time until it's finished. Turn this off in Settings to mix tracks from day one.
 - **Balance**: sliders in Settings set how new-material time is shared between Introduction, Deep Dive and Interview. A finished track hands its time to the others.
 - **Spaced reviews**: up to 10 minutes go to reviews of interview sections you've studied, and of deep-dive lectures you graded **Partly** or **Missed**. Intervals are 1, 4, 10, 25 and 60 days.
@@ -53,7 +50,7 @@ The Unity track assumes the first eight C# lessons; the C# Deep Dive covers the 
 
 ```
 Content/
-  languages.json             The list of subjects (languages and engines) and their files
+  languages.json             The list of subjects and their files
   rust/intro.md              Introduction
   rust/cheatsheet.md         Cheat Sheet
   rust/interview.md          Interview guide (answers inline in <details>)
@@ -61,8 +58,8 @@ Content/
   rust/deep-dive-answers.md  Model answers for the Deep Dive questions
   rust/deep-dive-exercises.md       Multiple-choice exercises per lecture (optional)
   rust/deep-dive-card-examples.md   Code or diagram examples for the flashcards (optional)
-  csharp/, unity/, unreal/, godot/   The same files for each other subject
-docs/AUTHORING.md            How to write content and add a language or engine
+  csharp/                    The same files for each other subject
+docs/AUTHORING.md            How to write content and add a language
 Packages/StudyCore/          Pure Swift: manifest, splits files into units, daily planner, recall grades, flashcards,
                              interview questions, exercises, streaks, widget snapshot (tested)
 App/Sources/Model/           SwiftData records, study store, preferences, reminders, content loader, offline pack,
@@ -106,12 +103,12 @@ cd Packages/StudyCore && swift test
 
 The catalog and answer tests run against every language in `Content/languages.json`, so they catch structural mistakes as soon as you add or edit content.
 
-## Adding a language or game engine
+## Adding a language
 
-Adding a subject is a content change; no Swift code changes are needed. Set `"category": "engine"` for a game engine; languages can leave it out. See [docs/AUTHORING.md](docs/AUTHORING.md). In short:
+Adding a subject is a content change; no Swift code changes are needed. See [docs/AUTHORING.md](docs/AUTHORING.md). In short:
 
 1. Create `Content/<id>/` with `intro.md`, `cheatsheet.md`, `interview.md`, `deep-dive.md` and optionally `deep-dive-answers.md`, `deep-dive-exercises.md` and `deep-dive-card-examples.md`, following the authoring guide.
-2. Add an entry to `Content/languages.json` (with `"category": "engine"` for an engine).
+2. Add an entry to `Content/languages.json`.
 3. Run `swift test` in `Packages/StudyCore`, then build.
 
 Progress is stored per unit ID (`rust/intro/lesson-05`), so subjects never interfere with each other, and switching subject keeps your progress in each.

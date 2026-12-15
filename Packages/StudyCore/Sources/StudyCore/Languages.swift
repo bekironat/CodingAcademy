@@ -4,7 +4,8 @@ import Foundation
 public enum SubjectCategory: String, Codable, Sendable, Hashable, CaseIterable, Identifiable {
     /// A programming language: Rust, C#.
     case language
-    /// A game engine: Unity, Unreal Engine, Godot.
+    /// A game engine. Coding Academy ships none; the case stays so the manifest format is shared
+    /// with GameDev Academy.
     case engine
 
     public var id: String { rawValue }
@@ -18,7 +19,7 @@ public enum SubjectCategory: String, Codable, Sendable, Hashable, CaseIterable, 
     }
 }
 
-/// One subject in the academy (a language or a game engine), as listed in `Content/languages.json`.
+/// One subject in the academy (a programming language), as listed in `Content/languages.json`.
 ///
 /// Adding a language is a content change only: write its Markdown files, add an entry here,
 /// and the app picks it up. Nothing in the code names a particular language.
@@ -35,7 +36,7 @@ public struct LanguageInfo: Codable, Sendable, Hashable, Identifiable {
     public var color: String
     /// One line about the version the material targets: "Rust 1.91 · 2024 edition".
     public var version: String?
-    /// Language or game engine. Optional in the JSON; entries without it are languages.
+    /// Language (or game engine). Optional in the JSON; entries without it are languages.
     public var category: SubjectCategory
     public var tracks: [TrackFile]
 

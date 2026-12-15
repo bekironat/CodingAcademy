@@ -1,8 +1,8 @@
 import StudyCore
 import SwiftUI
 
-/// The subject's home (a language or a game engine): its four tracks, with progress, and a
-/// switcher, grouped into Languages and Game Engines, when there is more than one subject.
+/// The subject's home (a programming language): its four tracks, with progress, and a
+/// switcher, grouped by category, when there is more than one subject.
 struct LearnView: View {
     @Environment(StudyStore.self) private var store
     @Environment(\.unitNavigator) private var navigator

@@ -4,7 +4,7 @@ All content is Markdown, rendered by the Markdown Viewer engine (CommonMark + Gi
 
 ## The manifest
 
-`Content/languages.json` lists each subject: a programming language or a game engine. Both work the same way; `category` only decides where the subject appears in the app's pickers ("Languages" or "Game Engines").
+`Content/languages.json` lists each subject (a programming language). The optional `category` decides where the subject appears in the app's pickers; Coding Academy uses only `"language"` (game engines belong in GameDev Academy, which shares this format).
 
 ```json
 {
@@ -81,7 +81,7 @@ Every value has exactly one owner...
 
 The Practice tab's **Mock Interview** uses these questions: every `####` heading in a section is a question, anything between the heading and the `<details>` block (such as code to read) is shown with it, and the inside of the `<details>` block is the model answer. A heading with no `<details>` block after it is left out. Question IDs come from the heading text, so rewording a question resets its practice history.
 
-**Deep Dive**: each lecture has these `####` sections: You will be able to, Why this matters, Key definitions, How it works, *Subject* example (Rust example, C# example, Unity example, Unreal example, Godot example), Walk through, Pitfall, Verify it, **Check your understanding** (a numbered list), **Discussion question**, Summary.
+**Deep Dive**: each lecture has these `####` sections: You will be able to, Why this matters, Key definitions, How it works, *Subject* example (Rust example, C# example), Walk through, Pitfall, Verify it, **Check your understanding** (a numbered list), **Discussion question**, Summary.
 
 **Key definitions** become the Practice tab's flashcards: the term on the front, the definition on the back. Write them as a bullet list, one term per item, with the term in bold followed by a colon:
 
@@ -100,11 +100,8 @@ A `#####` heading per term with the definition below it works too. A card's ID i
 |---|---|---|---|---|---|---|
 | `rust` | language | Rust 1.100, 2024 edition | 20 lessons | 23 sections | 30 sections | 13 lectures |
 | `csharp` | language | C# 14 / .NET 10 LTS, C# 15 notes | 20 lessons | 27 sections | 30 sections | 13 lectures |
-| `unity` | engine | Unity 6 (6.3 LTS and later), URP, Input System | 20 lessons | 23 sections | 30 sections | 13 lectures |
-| `unreal` | engine | Unreal Engine 5.8, C++ and Blueprints | 20 lessons | 25 sections | 30 sections | 13 lectures |
-| `godot` | engine | Godot 4.7 (4.4 and later), GDScript with C# notes | 20 lessons | 25 sections | 30 sections | 13 lectures |
 
-Code blocks use the fence language of the subject (`rust`, `csharp`, `cpp`, `gdscript`, `glsl`, `hlsl`, `xml`, `bash`); the renderer highlights the languages it knows and shows others as plain monospaced text.
+Code blocks use the fence language of the subject (`rust`, `csharp`, `xml`, `bash`, …); the renderer highlights the languages it knows and shows others as plain monospaced text.
 
 ## Model answers for the Deep Dive
 

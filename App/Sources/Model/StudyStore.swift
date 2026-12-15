@@ -71,7 +71,7 @@ final class StudyStore {
 
     var languages: [LanguageInfo] { manifest.languages }
 
-    /// Languages and game engines, grouped for pickers.
+    /// Subjects, grouped by category for pickers.
     var subjectGroups: [SubjectGroup] { manifest.groups }
 
     func language(of track: Track) -> LanguageInfo? { manifest.language(track.language) }
