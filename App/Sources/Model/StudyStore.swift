@@ -27,6 +27,8 @@ final class StudyStore {
     private(set) var allFlashcards: [Flashcard] = []
     /// Questions with model answers from every subject's interview guide.
     private(set) var allInterviewQuestions: [InterviewQuestion] = []
+    /// Term links, concept graphs and the search index, built after the content loads.
+    private(set) var aids = LearningAids()
 
     /// Practice covers the current subject, or every subject when this is on.
     var practiceAllSubjects = UserDefaults.standard.bool(forKey: "practice.allSubjects") {
@@ -60,6 +62,9 @@ final class StudyStore {
         OfflinePack.shared.configure(urls: tracks.flatMap { contents[$0]?.referencedDocuments ?? [] })
         isLoaded = true
         refresh()
+        let contents = contents, manifest = manifest
+        aids = await Task.detached(priority: .userInitiated) { LearningAids.build(contents, manifest: manifest) }.value
+        SpotlightIndexer.index(catalog: catalog, manifest: manifest, contents: contents)
     }
 
     // MARK: Languages
@@ -146,6 +151,21 @@ final class StudyStore {
     // MARK: Queries
 
     func content(for track: Track) -> TrackContent? { contents[track] }
+
+    /// A unit's blocks with glossary terms linked, or its plain blocks until the links are ready.
+    func blocks(of unit: StudyUnit) -> [MarkdownBlock] {
+        aids.linkedBlocks[unit.id] ?? contents[unit.track].map { Array($0.blocks(of: unit)) } ?? []
+    }
+
+    func card(_ id: String) -> Flashcard? { aids.card(id) }
+
+    func mastery(_ unitID: String) -> Mastery { log.mastery(of: unitID) }
+
+    /// Earlier lectures this one builds on, strongest first.
+    func prerequisites(of unitID: String) -> [ConceptGraph.Link] { aids.graph(for: unitID)?.prerequisites[unitID] ?? [] }
+
+    /// Later lectures that build on this one, strongest first.
+    func dependents(of unitID: String) -> [ConceptGraph.Link] { aids.graph(for: unitID)?.dependents[unitID] ?? [] }
 
     func isLearned(_ unitID: String) -> Bool { log.isLearned(unitID) }
 

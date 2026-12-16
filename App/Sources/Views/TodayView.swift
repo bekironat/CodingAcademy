@@ -44,6 +44,10 @@ struct TodayView: View {
             planSection("Review", footer: "Recall each one from memory first, then check and grade yourself. Got It moves it to a longer interval (1, 4, 10, 25, 60 days), Partly repeats it, Missed brings it back tomorrow. Deep-dive lectures join when you grade their answers Partly or Missed.",
                         items: plan.items.filter { $0.kind == .review }, tint: .teal)
 
+            #if os(iOS)
+            PracticeSections(compact: true)
+            #endif
+
             if !plan.extras.isEmpty {
                 Section("Also Done Today") {
                     ForEach(plan.extras) { item in
@@ -63,6 +67,13 @@ struct TodayView: View {
         .navigationTitle(store.language.map { "Today · \($0.name)" } ?? "Today")
         #if os(iOS)
         .listStyle(.insetGrouped)
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                NavigationLink(value: AppRoute.settings) {
+                    Label("Settings", systemImage: "gearshape")
+                }
+            }
+        }
         #endif
     }
 

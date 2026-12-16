@@ -24,16 +24,59 @@ enum PracticeMode: String, Hashable, CaseIterable {
     }
 }
 
-/// The Practice tab: short sessions that test what you've studied, in the current subject or
-/// across all of them.
+/// The Practice tab on the Mac: short sessions that test what you've studied, in the current
+/// subject or across all of them.
 struct PracticeView: View {
+    @Environment(StudyStore.self) private var store
+
+    var body: some View {
+        List { PracticeSections() }
+            .navigationTitle(store.practiceAllSubjects ? "Practice" : "Practice · \(store.practiceScopeName)")
+    }
+}
+
+/// The practice modes as list sections: the subject picker and one section each with an
+/// explanation, or (compact, for Today on iPhone) one section with three rows.
+struct PracticeSections: View {
+    var compact = false
     @Environment(StudyStore.self) private var store
 
     var body: some View {
         @Bindable var store = store
         let counts = store.cardCounts
         let exercises = store.studiedExercises
-        List {
+        let cardDetail = counts.due + counts.new == 0
+            ? "Nothing due. Cards come from the Key definitions of lectures you've studied."
+            : "\(counts.due) due · \(counts.new) new"
+        let interviewDetail = store.practiceAllSubjects
+            ? "\(store.interviewQuestions.count) questions from the interview guides"
+            : "\(store.interviewQuestions.count) questions from the \(store.practiceScopeName) interview guide"
+        let exerciseDetail = exercises.isEmpty
+            ? "Study a lecture to unlock its exercises."
+            : "\(exercises.count) from lectures you've studied"
+        if compact {
+            Section {
+                NavigationLink(value: AppRoute.practice(.cards)) {
+                    row(.cards, detail: cardDetail, badge: counts.due + min(counts.new, 10))
+                }
+                NavigationLink(value: AppRoute.practice(.interview)) {
+                    row(.interview, detail: interviewDetail, badge: 0)
+                }
+                NavigationLink(value: AppRoute.practice(.exercises)) {
+                    row(.exercises, detail: exerciseDetail, badge: 0)
+                }
+                .disabled(exercises.isEmpty)
+                if store.languages.count > 1 {
+                    Toggle("All Subjects", isOn: $store.practiceAllSubjects)
+                }
+            } header: {
+                Text("Practice")
+            } footer: {
+                Text(store.practiceAllSubjects
+                     ? "Short sessions on every subject you've studied. Your grades decide when cards and sections come back."
+                     : "Short sessions on \(store.practiceScopeName). Your grades decide when cards and sections come back.")
+            }
+        } else {
             if store.languages.count > 1 {
                 Section {
                     Picker("Practice", selection: $store.practiceAllSubjects) {
@@ -51,9 +94,7 @@ struct PracticeView: View {
 
             Section {
                 NavigationLink(value: AppRoute.practice(.cards)) {
-                    row(.cards, detail: counts.due + counts.new == 0
-                        ? "Nothing due. Cards come from the Key definitions of lectures you've studied."
-                        : "\(counts.due) due · \(counts.new) new", badge: counts.due + min(counts.new, 10))
+                    row(.cards, detail: cardDetail, badge: counts.due + min(counts.new, 10))
                 }
             } footer: {
                 Text("Terms from each lecture's Key definitions. Cards you know come back after 1, 3, 7, 16, 35 and 80 days; cards you miss come back tomorrow.")
@@ -61,9 +102,7 @@ struct PracticeView: View {
 
             Section {
                 NavigationLink(value: AppRoute.practice(.interview)) {
-                    row(.interview, detail: store.practiceAllSubjects
-                        ? "\(store.interviewQuestions.count) questions from the interview guides"
-                        : "\(store.interviewQuestions.count) questions from the \(store.practiceScopeName) interview guide", badge: 0)
+                    row(.interview, detail: interviewDetail, badge: 0)
                 }
             } footer: {
                 Text("Random questions against the clock. Answer out loud, then compare with the model answer and grade yourself. Missed questions bring their section back for review.")
@@ -71,16 +110,13 @@ struct PracticeView: View {
 
             Section {
                 NavigationLink(value: AppRoute.practice(.exercises)) {
-                    row(.exercises, detail: exercises.isEmpty
-                        ? "Study a lecture to unlock its exercises."
-                        : "\(exercises.count) from lectures you've studied", badge: 0)
+                    row(.exercises, detail: exerciseDetail, badge: 0)
                 }
                 .disabled(exercises.isEmpty)
             } footer: {
                 Text("Predict-the-output and multiple-choice questions on the deep-dive lectures, checked by the app. Each lecture's exercises are also at the end of the lecture.")
             }
         }
-        .navigationTitle(store.practiceAllSubjects ? "Practice" : "Practice · \(store.practiceScopeName)")
     }
 
     private func row(_ mode: PracticeMode, detail: String, badge: Int) -> some View {
@@ -194,6 +230,7 @@ private struct SessionProgress: View {
 
 struct FlashcardSessionView: View {
     @Environment(StudyStore.self) private var store
+    @Environment(Preferences.self) private var preferences
     @State private var queue: [Flashcard] = []
     @State private var index = 0
     @State private var isFlipped = false
@@ -242,6 +279,16 @@ struct FlashcardSessionView: View {
                     Button("Practice All Studied Cards", systemImage: "shuffle", action: practiceAll)
                         .disabled(studiedCards.isEmpty)
                     Divider()
+                    Picker(selection: Binding(get: { preferences.cardStyle }, set: { preferences.cardStyle = $0 })) {
+                        Text("Mixed").tag("mixed")
+                        Text("Term First").tag(CardFace.term.rawValue)
+                        Text("Definition First").tag(CardFace.definition.rawValue)
+                        Text("Fill in the Blank").tag(CardFace.cloze.rawValue)
+                    } label: {
+                        Label("Card Style", systemImage: "rectangle.2.swap")
+                    }
+                    .pickerStyle(.menu)
+                    Divider()
                     Button("Reset Card Progress…", systemImage: "arrow.counterclockwise", role: .destructive) {
                         confirmReset = true
                     }
@@ -285,27 +332,55 @@ struct FlashcardSessionView: View {
         started = true
     }
 
+    /// The side this card is shown from, by the Card Style setting. Mixed varies it by card and day.
+    private func face(of card: Flashcard) -> CardFace {
+        switch CardFace(rawValue: preferences.cardStyle) {
+        case .cloze?: card.cloze == nil ? .term : .cloze
+        case let face?: face
+        case nil: card.mixedFace(on: store.today)
+        }
+    }
+
+    private func caption(_ text: String) -> some View {
+        Text(text)
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(.secondary)
+            .textCase(.uppercase)
+    }
+
+    private func blocks(_ blocks: [MarkdownBlock]) -> some View {
+        ForEach(Array(blocks.enumerated()), id: \.offset) { _, block in
+            ExpandableBlock(block: block)
+        }
+    }
+
     private func card(_ card: Flashcard) -> some View {
-        VStack(alignment: .leading, spacing: 16) {
+        let face = face(of: card)
+        return VStack(alignment: .leading, spacing: 16) {
             VStack(alignment: .leading, spacing: 14) {
-                Text(isFlipped ? "Definition" : "What does this mean?")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(.secondary)
-                    .textCase(.uppercase)
-                BlockView(block: .heading(level: 2, content: card.term, anchor: ""))
-                if isFlipped {
-                    ForEach(Array(card.definition.enumerated()), id: \.offset) { _, block in
-                        BlockView(block: block)
+                switch (face, isFlipped) {
+                case (.term, false):
+                    caption("What does this mean?")
+                    BlockView(block: .heading(level: 2, content: card.term, anchor: ""))
+                case (.definition, false):
+                    caption("Which term is this?")
+                    blocks(card.definitionHidingTerm)
+                case (.cloze, false):
+                    caption("Fill in the blank")
+                    BlockView(block: .heading(level: 3, content: card.term, anchor: ""))
+                    blocks(card.cloze?.blocks ?? card.definition)
+                case (_, true):
+                    caption(face == .cloze ? "Answer" : "Definition")
+                    BlockView(block: .heading(level: 2, content: card.term, anchor: ""))
+                    if face == .cloze, let answer = card.cloze?.answer {
+                        Label(answer, systemImage: "checkmark.circle.fill")
+                            .font(.headline)
+                            .foregroundStyle(.green)
                     }
+                    blocks(card.definition)
                     if !card.example.isEmpty {
-                        Text("Example")
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(.secondary)
-                            .textCase(.uppercase)
-                            .padding(.top, 4)
-                        ForEach(Array(card.example.enumerated()), id: \.offset) { _, block in
-                            BlockView(block: block)
-                        }
+                        caption("Example").padding(.top, 4)
+                        blocks(card.example)
                     }
                 }
             }
@@ -330,7 +405,7 @@ struct FlashcardSessionView: View {
                 }
             } else {
                 Button { isFlipped = true } label: {
-                    Label("Show Definition", systemImage: "arrow.trianglehead.2.clockwise.rotate.90")
+                    Label(face == .term ? "Show Definition" : "Show Answer", systemImage: "arrow.trianglehead.2.clockwise.rotate.90")
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 4)
                 }

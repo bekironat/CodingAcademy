@@ -1,3 +1,4 @@
+import CoreSpotlight
 import StudyCore
 import SwiftData
 import SwiftUI
@@ -36,14 +37,16 @@ struct CodingAcademyApp: App {
 }
 
 enum AppTab: String, Hashable {
-    case today, learn, practice, progress, settings
+    case today, learn, practice, progress, settings, search
 }
 
 /// A unit opened for reading. `review` opens it as today's spaced review.
 struct UnitRoute: Hashable, Identifiable {
     var unitID: String
     var review = false
-    var id: String { "\(unitID)|\(review)" }
+    /// A top-level block to scroll to when the unit opens, such as a search match.
+    var blockIndex: Int?
+    var id: String { "\(unitID)|\(review)|\(blockIndex ?? -1)" }
 }
 
 /// A Markdown document on the web, such as a reference a lesson links to.
@@ -62,6 +65,8 @@ enum AppRoute: Hashable {
     case unit(UnitRoute)
     case document(RemoteDocumentRoute)
     case practice(PracticeMode)
+    case settings
+    case conceptMap
 
     var unit: UnitRoute? {
         if case .unit(let route) = self { route } else { nil }
@@ -80,6 +85,8 @@ struct RootView: View {
     @State private var todayPath: [AppRoute] = []
     @State private var learnPath: [AppRoute] = []
     @State private var practicePath: [AppRoute] = []
+    @State private var progressPath: [AppRoute] = []
+    @State private var searchPath: [AppRoute] = []
 
     var body: some View {
         Group {
@@ -111,6 +118,12 @@ struct RootView: View {
             }
         }
         .onOpenURL(perform: handle)
+        .onContinueUserActivity(CSSearchableItemActionType) { activity in
+            // A section picked in Spotlight.
+            guard let unitID = activity.userInfo?[CSSearchableItemActivityIdentifier] as? String,
+                  let url = URL(string: "codingacademy://unit/\(unitID)") else { return }
+            if store.isLoaded { handle(url) } else { IntentRouter.shared.pending = url }
+        }
         .onChange(of: IntentRouter.shared.pending, initial: true) { _, url in
             guard let url, store.isLoaded else { return }
             IntentRouter.shared.pending = nil
@@ -138,16 +151,29 @@ struct RootView: View {
                     LearnView().unitDestinations(path: $learnPath)
                 }
             }
+            // On iPhone, Practice is a section of Today and Settings opens from Today's toolbar, so
+            // the tab bar keeps to four items and nothing moves under "More".
+            #if os(macOS)
             Tab("Practice", systemImage: "rectangle.on.rectangle.angled", value: AppTab.practice) {
                 NavigationStack(path: $practicePath) {
                     PracticeView().unitDestinations(path: $practicePath)
                 }
             }
+            #endif
             Tab("Progress", systemImage: "chart.bar.xaxis", value: AppTab.progress) {
-                NavigationStack { StatsView() }
+                NavigationStack(path: $progressPath) {
+                    StatsView().unitDestinations(path: $progressPath)
+                }
             }
+            #if os(macOS)
             Tab("Settings", systemImage: "gearshape", value: AppTab.settings) {
                 NavigationStack { SettingsView() }
+            }
+            #endif
+            Tab(value: AppTab.search, role: .search) {
+                NavigationStack(path: $searchPath) {
+                    SearchView().unitDestinations(path: $searchPath)
+                }
             }
         }
         .tabViewStyle(.sidebarAdaptable)
@@ -161,7 +187,9 @@ struct RootView: View {
         case .today: $todayPath
         case .learn: $learnPath
         case .practice: $practicePath
-        case .progress, .settings: nil
+        case .progress: $progressPath
+        case .search: $searchPath
+        case .settings: nil
         }
     }
 
@@ -180,9 +208,14 @@ struct RootView: View {
     private func handle(_ url: URL) {
         guard url.scheme == "codingacademy" else { return }
         if url.host() == "practice" {
-            tab = .practice
             let mode = url.pathComponents.dropFirst().first.flatMap(PracticeMode.init(rawValue:))
+            #if os(macOS)
+            tab = .practice
             practicePath = mode.map { [.practice($0)] } ?? []
+            #else
+            tab = .today
+            todayPath = mode.map { [.practice($0)] } ?? []
+            #endif
             return
         }
         tab = .today
@@ -252,6 +285,8 @@ extension View {
                 case .unit(let unit): UnitReaderView(route: unit)
                 case .document(let document): RemoteDocumentView(route: document)
                 case .practice(let mode): PracticeSessionView(mode: mode)
+                case .settings: SettingsView()
+                case .conceptMap: ConceptMapView()
                 }
             }
             .environment(\.unitNavigator, UnitNavigator(path: path))

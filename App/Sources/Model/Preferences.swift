@@ -28,6 +28,15 @@ final class Preferences {
     var wrapCode: Bool { didSet { defaults.set(wrapCode, forKey: "wrapCode") } }
     var showLineNumbers: Bool { didSet { defaults.set(showLineNumbers, forKey: "showLineNumbers") } }
 
+    /// Which side flashcards show first: "mixed", or a `CardFace` raw value.
+    var cardStyle: String { didSet { defaults.set(cardStyle, forKey: "cardStyle") } }
+
+    /// Listen mode: the voice (nil picks the best installed English voice), the speaking rate as
+    /// a multiple of the normal rate, and whether code is described aloud by the on-device model.
+    var voiceIdentifier: String? { didSet { defaults.set(voiceIdentifier, forKey: "voiceIdentifier") } }
+    var speechRate: Double { didSet { defaults.set(speechRate, forKey: "speechRate") } }
+    var describeCodeAloud: Bool { didSet { defaults.set(describeCodeAloud, forKey: "describeCodeAloud") } }
+
     static let textSizes: [DynamicTypeSize] = [.xSmall, .small, .medium, .large, .xLarge, .xxLarge, .xxxLarge, .accessibility1, .accessibility2]
 
     init() {
@@ -39,6 +48,10 @@ final class Preferences {
         textSizeIndex = defaults.object(forKey: "textSizeIndex") as? Int ?? 3
         wrapCode = defaults.bool(forKey: "wrapCode")
         showLineNumbers = defaults.bool(forKey: "showLineNumbers")
+        cardStyle = defaults.string(forKey: "cardStyle") ?? "mixed"
+        voiceIdentifier = defaults.string(forKey: "voiceIdentifier")
+        speechRate = defaults.object(forKey: "speechRate") as? Double ?? 1.0
+        describeCodeAloud = defaults.object(forKey: "describeCodeAloud") as? Bool ?? true
         cloud.synchronize()
     }
 

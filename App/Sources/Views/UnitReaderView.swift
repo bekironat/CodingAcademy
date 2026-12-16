@@ -14,6 +14,9 @@ struct UnitReaderView: View {
     @State private var scrollTarget: Int?
     @State private var confirmUndo = false
     @State private var linkError: String?
+    @State private var openCard: Flashcard?
+    @State private var showTutor = false
+    private let listener = ListenController.shared
 
     var body: some View {
         if let unit = store.catalog.unit(route.unitID), let content = store.content(for: unit.track) {
@@ -29,8 +32,15 @@ struct UnitReaderView: View {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 14) {
                     meta(unit)
-                    ForEach(Array(zip(unit.blocks, content.blocks(of: unit))), id: \.0) { index, block in
-                        BlockView(block: block).id(index)
+                    if unit.track.kind == .deepDive, !unit.isReference {
+                        BuildsOnPanel(unit: unit)
+                    }
+                    ForEach(Array(zip(unit.blocks, store.blocks(of: unit))), id: \.0) { index, block in
+                        ExpandableBlock(block: block)
+                            .padding(isListening(to: index, in: unit) ? 6 : 0)
+                            .background(isListening(to: index, in: unit) ? unit.track.tint.opacity(0.1) : .clear,
+                                        in: RoundedRectangle(cornerRadius: 8))
+                            .id(index)
                         if let answers = content.answers.answers(after: index, in: unit) {
                             AnswerReveal(section: answers, tint: unit.track.tint, unitID: unit.id,
                                          source: route.review ? .review : .answers)
@@ -58,6 +68,28 @@ struct UnitReaderView: View {
                 withAnimation(.snappy) { proxy.scrollTo(target, anchor: .top) }
                 scrollTarget = nil
             }
+            .onChange(of: listener.currentBlock) { _, block in
+                // Follow along while listening.
+                guard let block, listener.unitID == unit.id else { return }
+                withAnimation(.easeInOut) { proxy.scrollTo(block, anchor: .center) }
+            }
+            .task(id: route.blockIndex) {
+                // Opened at a search match: let the lazy stack lay out first.
+                guard let index = route.blockIndex else { return }
+                try? await Task.sleep(for: .milliseconds(250))
+                proxy.scrollTo(index, anchor: .top)
+            }
+        }
+        .safeAreaInset(edge: .bottom) {
+            if listener.unitID == unit.id {
+                ListenBar(unit: unit)
+            }
+        }
+        .sheet(item: $openCard) { card in
+            TermSheet(card: card) { unitID in navigator.push(UnitRoute(unitID: unitID)) }
+        }
+        .sheet(isPresented: $showTutor) {
+            TutorView(topic: .unit(unit, text: store.blocks(of: unit).map(\.plainText).joined(separator: "\n\n")))
         }
         .environment(\.renderContext, RenderContext(wrapCode: preferences.wrapCode, showLineNumbers: preferences.showLineNumbers))
         .environment(\.openURL, OpenURLAction { handleLink($0, unit: unit, content: content) })
@@ -121,6 +153,22 @@ struct UnitReaderView: View {
         }
         #endif
         ToolbarItemGroup(placement: .primaryAction) {
+            Button {
+                if listener.unitID == unit.id {
+                    listener.stop()
+                } else {
+                    listener.play(unit, blocks: Array(zip(unit.blocks, store.blocks(of: unit))).map { ($0.0, $0.1) },
+                                  preferences: preferences)
+                }
+            } label: {
+                Label(listener.unitID == unit.id ? "Stop Listening" : "Listen",
+                      systemImage: listener.unitID == unit.id ? "headphones.slash" : "headphones")
+            }
+            .help("Read this lesson aloud")
+            Button { showTutor = true } label: {
+                Label("Ask Tutor", systemImage: "sparkles")
+            }
+            .help("Ask the on-device tutor about this lesson")
             Menu {
                 #if os(iOS)
                 Button { preferences.decreaseText() } label: { Label("Smaller Text", systemImage: "textformat.size.smaller") }
@@ -158,12 +206,19 @@ struct UnitReaderView: View {
         }
     }
 
+    private func isListening(to index: Int, in unit: StudyUnit) -> Bool {
+        listener.unitID == unit.id && listener.currentBlock == index
+    }
+
     @ViewBuilder
     private func footer(_ unit: StudyUnit) -> some View {
         VStack(alignment: .leading, spacing: 14) {
             Divider()
             if !unit.isReference {
                 status(unit)
+            }
+            if unit.track.kind == .deepDive {
+                PrerequisiteChips(title: "Used later in", links: store.dependents(of: unit.id))
             }
             HStack {
                 if let previous = store.catalog.unit(before: unit.id) {
@@ -235,6 +290,10 @@ struct UnitReaderView: View {
     // MARK: Links
 
     private func handleLink(_ url: URL, unit: StudyUnit, content: TrackContent) -> OpenURLAction.Result {
+        if let destination = InternalLink.destination(from: url), let card = store.aids.card(forDestination: destination) {
+            openCard = card
+            return .handled
+        }
         guard let destination = InternalLink.destination(from: url) else {
             // A web link: Markdown references (Swift Evolution, the Swift book) open in the app,
             // other pages in the browser.

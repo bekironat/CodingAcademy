@@ -1,3 +1,4 @@
+import AVFoundation
 import StudyCore
 import SwiftUI
 
@@ -94,6 +95,21 @@ struct SettingsView: View {
                 Toggle("Line numbers in code", isOn: $preferences.showLineNumbers)
             }
 
+            Section {
+                Picker("Voice", selection: $preferences.voiceIdentifier) {
+                    Text("Best Available").tag(String?.none)
+                    ForEach(ListenController.voices, id: \.identifier) { voice in
+                        Text(Self.voiceName(voice)).tag(Optional(voice.identifier))
+                    }
+                }
+                Toggle("Describe code aloud", isOn: $preferences.describeCodeAloud)
+                    .disabled(!TutorAvailability.isAvailable)
+            } header: {
+                Text("Listen")
+            } footer: {
+                Text("Lessons are read with the device's own voices; Siri's voices aren't available to apps. For a more natural voice, download a Premium or Enhanced voice in Settings › Accessibility › Spoken Content › Voices. With Apple Intelligence on, code examples are described in a sentence instead of skipped.")
+            }
+
             offlineSection
 
             Section {
@@ -166,5 +182,15 @@ struct SettingsView: View {
                  ? "Lessons don't link to any Markdown documents on the web yet."
                  : "Lessons in every subject link to \(pack.urls.count) Markdown documents on the web. Download them to read them without a connection. Nothing is downloaded until you ask.")
         }
+    }
+
+    private static func voiceName(_ voice: AVSpeechSynthesisVoice) -> String {
+        let quality = switch voice.quality {
+        case .premium: " (Premium)"
+        case .enhanced: " (Enhanced)"
+        default: ""
+        }
+        let region = Locale.current.localizedString(forIdentifier: voice.language) ?? voice.language
+        return "\(voice.name)\(quality) · \(region)"
     }
 }

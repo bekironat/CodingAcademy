@@ -29,6 +29,98 @@ public struct Flashcard: Sendable, Identifiable, Equatable {
     }
 }
 
+/// Which side of a flashcard you're asked to recall from.
+public enum CardFace: String, Sendable, CaseIterable, Codable {
+    /// See the term, recall the definition.
+    case term
+    /// See the definition, recall the term.
+    case definition
+    /// See the definition with a key phrase blanked out, recall the phrase.
+    case cloze
+}
+
+extension Flashcard {
+    static let blank = "______"
+
+    /// The definition with one key phrase hidden (its first bold phrase, else its first code
+    /// span that isn't the term itself), and the hidden phrase. Nil when nothing stands out.
+    public var cloze: (blocks: [MarkdownBlock], answer: String)? {
+        var answer: String?
+        let termCode = term.plainText
+        func hide(_ inlines: [MarkdownInline]) -> [MarkdownInline] {
+            inlines.map { inline in
+                guard answer == nil else { return inline }
+                switch inline {
+                case .strong(let children):
+                    answer = children.plainText
+                    return .strong([.text(Self.blank)])
+                case .emphasis(let children):
+                    return .emphasis(hide(children))
+                default:
+                    return inline
+                }
+            }
+        }
+        func hideCode(_ inlines: [MarkdownInline]) -> [MarkdownInline] {
+            inlines.map { inline in
+                guard answer == nil, case .code(let text) = inline, text != termCode, text.count >= 2 else { return inline }
+                answer = text
+                return .strong([.text(Self.blank)])
+            }
+        }
+        var blocks = definition
+        for pass in 0..<2 {
+            for i in blocks.indices where answer == nil {
+                if case .paragraph(let inlines) = blocks[i] {
+                    blocks[i] = .paragraph(pass == 0 ? hide(inlines) : hideCode(inlines))
+                }
+            }
+        }
+        guard let answer, !answer.isEmpty else { return nil }
+        return (blocks, answer)
+    }
+
+    /// The definition with the term's own words hidden, for cards that ask for the term.
+    public var definitionHidingTerm: [MarkdownBlock] {
+        let name = term.plainText
+        let names = [name] + (name.firstIndex(of: "(").map { [String(name[..<$0]).trimmingCharacters(in: .whitespaces)] } ?? [])
+        func hide(_ inlines: [MarkdownInline]) -> [MarkdownInline] {
+            inlines.map { inline in
+                switch inline {
+                case .text(var text):
+                    for n in names where n.count >= 3 {
+                        text = text.replacingOccurrences(of: n, with: Self.blank, options: [.caseInsensitive])
+                    }
+                    return .text(text)
+                case .code(let text) where names.contains(text):
+                    return .code(Self.blank)
+                case .strong(let c): return .strong(hide(c))
+                case .emphasis(let c): return .emphasis(hide(c))
+                default: return inline
+                }
+            }
+        }
+        return definition.map { block in
+            if case .paragraph(let inlines) = block { return .paragraph(hide(inlines)) }
+            return block
+        }
+    }
+
+    /// The faces this card can be shown with.
+    public var faces: [CardFace] {
+        cloze == nil ? [.term, .definition] : [.term, .definition, .cloze]
+    }
+
+    /// A face for a mixed session: varies from card to card and from day to day, but stays the
+    /// same if the card comes round again on the same day.
+    public func mixedFace(on day: Day) -> CardFace {
+        var hash: UInt64 = 1469598103934665603
+        for byte in "\(id)|\(day.year)-\(day.month)-\(day.day)".utf8 { hash = (hash ^ UInt64(byte)) &* 1099511628211 }
+        let options = faces
+        return options[Int(hash % UInt64(options.count))]
+    }
+}
+
 extension TrackContent {
     /// Every "Key definitions" term in the track, in study order.
     public var flashcards: [Flashcard] {

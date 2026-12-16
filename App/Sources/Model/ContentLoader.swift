@@ -1,4 +1,5 @@
 import Foundation
+import MarkdownCore
 import StudyCore
 
 /// Reads `Content/languages.json` and every Markdown file it lists, and cuts them into study units.
@@ -53,5 +54,59 @@ enum ContentLoader {
             return result
         }
         return Loaded(manifest: manifest, contents: contents)
+    }
+}
+
+/// What's derived from the content once it's loaded: term links, the concept graph and search.
+///
+/// Each language has its own glossary (from its deep dive's Key definitions) and its own concept
+/// graph, so a Rust lesson never links to a C# term.
+struct LearningAids: Sendable {
+    /// Language ID → glossary of that language's Key definitions.
+    var glossaries: [String: Glossary] = [:]
+    /// Unit → its blocks with glossary terms linked; same count and order as the unit's blocks.
+    var linkedBlocks: [String: [MarkdownBlock]] = [:]
+    /// Language ID → how that language's lectures build on each other.
+    var graphs: [String: ConceptGraph] = [:]
+    var search = SearchIndex()
+
+    /// The card with this ID, from whichever language defines it.
+    func card(_ id: String) -> Flashcard? {
+        if let language = id.split(separator: "/").first, let card = glossaries[String(language)]?.cards[id] {
+            return card
+        }
+        return glossaries.values.lazy.compactMap { $0.cards[id] }.first
+    }
+
+    /// The card a `glossary:` link destination points to.
+    func card(forDestination destination: String) -> Flashcard? {
+        guard destination.hasPrefix(Glossary.linkPrefix) else { return nil }
+        return card(String(destination.dropFirst(Glossary.linkPrefix.count)))
+    }
+
+    func graph(for unitID: String) -> ConceptGraph? {
+        unitID.split(separator: "/").first.flatMap { graphs[String($0)] }
+    }
+
+    static func build(_ contents: [Track: TrackContent], manifest: ContentManifest) -> LearningAids {
+        var aids = LearningAids()
+        for language in manifest.languages {
+            // Key definitions live in the deep dive; the other tracks link to them.
+            guard let deepDive = contents[Track(language: language.id, kind: .deepDive)] else { continue }
+            let glossary = Glossary(cards: deepDive.flashcards, catalog: deepDive.catalog)
+            aids.glossaries[language.id] = glossary
+            var used: [String: [String]] = [:]
+            for track in language.trackList {
+                guard let content = contents[track] else { continue }
+                for unit in content.catalog.units {
+                    let (blocks, cardIDs) = glossary.link(content.blocks(of: unit), in: unit)
+                    aids.linkedBlocks[unit.id] = blocks
+                    used[unit.id] = cardIDs
+                }
+            }
+            aids.graphs[language.id] = ConceptGraph(content: deepDive, usedTerms: used)
+        }
+        aids.search = SearchIndex(contents: manifest.languages.flatMap(\.trackList).compactMap { contents[$0] })
+        return aids
     }
 }

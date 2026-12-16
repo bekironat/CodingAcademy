@@ -58,7 +58,7 @@ targets:
         LSApplicationCategoryType: public.app-category.education
         UILaunchScreen: {}
         UIApplicationSupportsIndirectInputEvents: true
-        UIBackgroundModes: [remote-notification]
+        UIBackgroundModes: [remote-notification, audio]
         NSSupportsLiveActivities: true
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
