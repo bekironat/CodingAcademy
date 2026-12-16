@@ -112,9 +112,10 @@ struct TodayWidgetView: View {
             Spacer(minLength: 0)
             Text(day.isComplete ? "Goal done" : "\(remaining(day)) min left")
                 .font(.headline)
-            Text("\(day.items.filter(\.isDone).count) of \(day.items.count) items")
+            Text(day.streakKept || day.streak == 0 ? "\(day.items.filter(\.isDone).count) of \(day.items.count) items"
+                                                   : "\(day.streakMinimum) min keeps streak")
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(day.streakAtRisk ? .orange : .secondary)
         }
     }
 
@@ -143,6 +144,9 @@ struct TodayWidgetView: View {
                     Text(day.isComplete ? "Goal done 🎉" : "\(day.doneMinutes) of \(day.plannedMinutes) min")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
+                    Text(streakLine(day))
+                        .font(.caption)
+                        .foregroundStyle(day.streakAtRisk ? .orange : .secondary)
                 }
                 Spacer()
                 streak(day)
@@ -175,7 +179,7 @@ struct TodayWidgetView: View {
             if let next = day.items.first(where: { !$0.isDone }) {
                 Text(next.label.isEmpty ? next.title : "\(next.label) · \(next.title)").lineLimit(1)
             }
-            Text("🔥 \(day.streak)-day streak").font(.caption)
+            Text(streakLine(day)).font(.caption)
         }
     }
     #endif
@@ -193,6 +197,15 @@ struct TodayWidgetView: View {
                 .trim(from: 0, to: max(0.001, day.progress))
                 .stroke(day.isComplete ? Color.green : Color.accentColor, style: StrokeStyle(lineWidth: line, lineCap: .round))
                 .rotationEffect(.degrees(-90))
+            // Inner ring: the few minutes that keep the streak.
+            Group {
+                Circle().stroke(Color.orange.opacity(0.18), lineWidth: line * 0.55)
+                Circle()
+                    .trim(from: 0, to: max(0.001, streakProgress(day)))
+                    .stroke(Color.orange, style: StrokeStyle(lineWidth: line * 0.55, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+            }
+            .padding(line * 1.4)
             Text("\(Int((day.progress * 100).rounded()))%")
                 .font(.system(size: size * 0.24, weight: .bold))
                 .monospacedDigit()
@@ -200,10 +213,27 @@ struct TodayWidgetView: View {
         .frame(width: size, height: size)
     }
 
+    private func streakProgress(_ day: StudySnapshot.DayEntry) -> Double {
+        day.streakKept ? 1 : min(1, Double(day.doneMinutes) / Double(max(day.streakMinimum, 1)))
+    }
+
     private func streak(_ day: StudySnapshot.DayEntry) -> some View {
-        Label("\(day.streak)", systemImage: "flame.fill")
-            .font(.caption.weight(.semibold))
-            .foregroundStyle(day.streak > 0 ? .orange : .secondary)
+        VStack(alignment: .trailing, spacing: 2) {
+            Label("\(day.streak)", systemImage: day.streakKept ? "flame.fill" : "flame")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(day.streak > 0 || day.streakKept ? .orange : .secondary)
+            if day.freezes > 0 {
+                Label("\(day.freezes)", systemImage: "snowflake")
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(.cyan)
+            }
+        }
+    }
+
+    private func streakLine(_ day: StudySnapshot.DayEntry) -> String {
+        if day.streakKept { return "🔥 \(day.streak)-day streak, kept today" }
+        if day.streak == 0 { return "\(day.streakMinimum) min starts a streak" }
+        return "🔥 \(day.streak) days · \(day.streakMinimum) min keeps it"
     }
 
     private func itemRow(_ item: StudySnapshot.Item) -> some View {

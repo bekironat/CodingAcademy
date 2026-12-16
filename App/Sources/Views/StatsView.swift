@@ -14,8 +14,43 @@ struct StatsView: View {
                 LazyVGrid(columns: columns, spacing: 12) {
                     StatTile(title: "Current Streak", value: days(store.streak), systemImage: "flame.fill", tint: .orange)
                     StatTile(title: "Best Streak", value: days(store.bestStreak), systemImage: "trophy.fill", tint: .yellow)
-                    StatTile(title: "Time Studied", value: formatMinutes(totalMinutes), systemImage: "clock.fill", tint: .accentColor)
+                    StatTile(title: "Streak Freezes", value: "\(store.streakStatus.freezes) of \(StreakRules.maxFreezes)", systemImage: "snowflake", tint: .cyan)
+                    StatTile(title: "Time Studied", value: formatMinutes(store.totalMinutesStudied), systemImage: "clock.fill", tint: .accentColor)
                     StatTile(title: "Reviews Done", value: "\(reviewCount)", systemImage: "arrow.triangle.2.circlepath", tint: .teal)
+                }
+
+                Text(freezeNote)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+
+                if !store.skills.isEmpty {
+                    NavigationLink(value: AppRoute.skills) {
+                        HStack(spacing: 14) {
+                            Image(systemName: "wrench.and.screwdriver.fill")
+                                .font(.title3)
+                                .foregroundStyle(.white)
+                                .frame(width: 44, height: 44)
+                                .background(Color.purple.gradient, in: RoundedRectangle(cornerRadius: 10))
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("Skills & Career").font(.headline)
+                                Text("\(store.skills.filter(\.isUnlocked).count) of \(store.skills.count) skills unlocked · what you can build and where it leads")
+                                    .font(.subheadline)
+                                    .foregroundStyle(.secondary)
+                                    .multilineTextAlignment(.leading)
+                            }
+                            Spacer(minLength: 0)
+                            Image(systemName: "chevron.right").foregroundStyle(.tertiary)
+                        }
+                        .padding(14)
+                        .background(.background.secondary, in: RoundedRectangle(cornerRadius: 14))
+                    }
+                    .buttonStyle(.plain)
+                }
+
+                section("Badges · \(store.badges.filter(\.isEarned).count) of \(store.badges.count)") {
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 96), spacing: 12, alignment: .top)], spacing: 16) {
+                        ForEach(store.badges.sorted { $0.isEarned && !$1.isEarned }) { BadgeTile(badge: $0) }
+                    }
                 }
 
                 section("Tracks") {
@@ -33,7 +68,9 @@ struct StatsView: View {
                         heatmap
                         HStack(spacing: 14) {
                             legend("Goal met", .green)
-                            legend("Some study", .green.opacity(0.35))
+                            legend("Streak kept", .green.opacity(0.55))
+                            legend("Some study", .green.opacity(0.25))
+                            legend("Freeze", .cyan)
                             legend("No study", Color.secondary.opacity(0.15))
                         }
                         .font(.caption)
@@ -54,10 +91,11 @@ struct StatsView: View {
 
     private func days(_ n: Int) -> String { n == 1 ? "1 day" : "\(n) days" }
 
-    private var totalMinutes: Int {
-        let learned = store.log.learnedDay.keys.reduce(0) { $0 + (store.catalog.unit($1)?.minutes ?? 0) }
-        let reviewed = store.log.reviewDays.reduce(0) { $0 + (store.catalog.unit($1.key)?.reviewMinutes ?? 0) * $1.value.count }
-        return learned + reviewed
+    private var freezeNote: String {
+        let status = store.streakStatus
+        let base = "A day counts toward your streak once you study \(preferences.plan.streakMinimumMinutes) minutes, finish the plan, or grade \(StreakRules.practiceItems) practice items. Every \(StreakRules.freezeEvery) days of study earn a streak freeze (up to \(StreakRules.maxFreezes)), which covers a missed day by itself."
+        guard status.daysToNextFreeze > 0 else { return base }
+        return base + " Next freeze in \(status.daysToNextFreeze) \(status.daysToNextFreeze == 1 ? "day" : "days") of study."
     }
 
     private var reviewCount: Int { store.log.reviewDays.values.reduce(0) { $0 + $1.count } }
@@ -140,7 +178,9 @@ struct StatsView: View {
 
     private func color(for day: DaySummary) -> Color {
         if day.goalMet { return .green }
-        if day.doneMinutes > 0 { return .green.opacity(0.35) }
+        if day.studied { return .green.opacity(0.55) }
+        if day.frozen { return .cyan }
+        if day.doneMinutes > 0 { return .green.opacity(0.25) }
         return Color.secondary.opacity(0.15)
     }
 

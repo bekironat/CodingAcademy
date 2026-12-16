@@ -21,6 +21,10 @@ struct TodayView: View {
                 }
             }
 
+            if !store.skills.isEmpty {
+                Section { skillsLink }
+            }
+
             #if os(iOS)
             if session.isAvailable, !plan.isComplete, !plan.items.isEmpty {
                 Section {
@@ -81,6 +85,9 @@ struct TodayView: View {
         HStack(spacing: 18) {
             ZStack {
                 ProgressRing(progress: plan.progress, lineWidth: 11, tint: plan.isComplete ? .green : .accentColor)
+                // Inner ring: the few minutes that keep the streak.
+                ProgressRing(progress: streakProgress(plan), lineWidth: 6, tint: .orange)
+                    .padding(15)
                 VStack(spacing: 0) {
                     Text("\(Int((plan.progress * 100).rounded()))%")
                         .font(.title3.weight(.bold))
@@ -90,7 +97,9 @@ struct TodayView: View {
                         .foregroundStyle(.secondary)
                 }
             }
-            .frame(width: 86, height: 86)
+            .frame(width: 96, height: 96)
+            .accessibilityElement(children: .combine)
+            .accessibilityLabel("Today's plan \(Int((plan.progress * 100).rounded())) percent done")
 
             VStack(alignment: .leading, spacing: 6) {
                 Text(Date.now.formatted(.dateTime.weekday(.wide).day().month(.wide)))
@@ -99,13 +108,43 @@ struct TodayView: View {
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .monospacedDigit()
-                Label(store.streak == 1 ? "1-day streak" : "\(store.streak)-day streak", systemImage: "flame.fill")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(store.streak > 0 ? .orange : .secondary)
+                StreakSummary(status: store.streakStatus, minimum: streakMinimum(plan))
             }
             Spacer(minLength: 0)
         }
         .padding(.vertical, 6)
+    }
+
+    private func streakMinimum(_ plan: DayPlan) -> Int {
+        max(1, min(preferences.plan.streakMinimumMinutes, plan.plannedMinutes > 0 ? plan.plannedMinutes : .max))
+    }
+
+    private func streakProgress(_ plan: DayPlan) -> Double {
+        store.streakStatus.todayCounts ? 1 : min(1, Double(plan.doneMinutes) / Double(streakMinimum(plan)))
+    }
+
+    private var skillsLink: some View {
+        let unlocked = store.skills.filter(\.isUnlocked).count
+        let next = store.skills.filter { !$0.isUnlocked }.max { $0.fraction < $1.fraction }
+        return NavigationLink(value: AppRoute.skills) {
+            HStack(spacing: 12) {
+                Image(systemName: "wrench.and.screwdriver.fill")
+                    .foregroundStyle(.white)
+                    .frame(width: 34, height: 34)
+                    .background(Color.purple.gradient, in: RoundedRectangle(cornerRadius: 8))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Skills & Career").font(.subheadline.weight(.semibold))
+                    if let next {
+                        Text("Next: \(next.skill.headline)")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                    } else {
+                        Text("\(unlocked) skills unlocked").font(.caption).foregroundStyle(.secondary)
+                    }
+                }
+            }
+        }
     }
 
     private var completeBanner: some View {

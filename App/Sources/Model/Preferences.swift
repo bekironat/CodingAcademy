@@ -24,6 +24,11 @@ final class Preferences {
     /// Minutes after midnight.
     var reminderMinute: Int { didSet { defaults.set(reminderMinute, forKey: "reminderMinute") } }
 
+    /// An evening nudge on days the streak isn't kept yet.
+    var streakReminderEnabled: Bool { didSet { defaults.set(streakReminderEnabled, forKey: "streakReminderEnabled") } }
+    /// Minutes after midnight.
+    var streakReminderMinute: Int { didSet { defaults.set(streakReminderMinute, forKey: "streakReminderMinute") } }
+
     var textSizeIndex: Int { didSet { defaults.set(textSizeIndex, forKey: "textSizeIndex") } }
     var wrapCode: Bool { didSet { defaults.set(wrapCode, forKey: "wrapCode") } }
     var showLineNumbers: Bool { didSet { defaults.set(showLineNumbers, forKey: "showLineNumbers") } }
@@ -45,6 +50,8 @@ final class Preferences {
         plan = (synced ?? local).flatMap { try? JSONDecoder().decode(PlanSettings.self, from: $0) } ?? .default
         remindersEnabled = defaults.bool(forKey: "remindersEnabled")
         reminderMinute = defaults.object(forKey: "reminderMinute") as? Int ?? 19 * 60
+        streakReminderEnabled = defaults.object(forKey: "streakReminderEnabled") as? Bool ?? true
+        streakReminderMinute = defaults.object(forKey: "streakReminderMinute") as? Int ?? 21 * 60
         textSizeIndex = defaults.object(forKey: "textSizeIndex") as? Int ?? 3
         wrapCode = defaults.bool(forKey: "wrapCode")
         showLineNumbers = defaults.bool(forKey: "showLineNumbers")
@@ -71,6 +78,16 @@ final class Preferences {
 
     func increaseText() { textSizeIndex = min(textSizeIndex + 1, Self.textSizes.count - 1) }
     func decreaseText() { textSizeIndex = max(textSizeIndex - 1, 0) }
+
+    var streakReminderTime: Date {
+        get {
+            Calendar.current.date(bySettingHour: streakReminderMinute / 60, minute: streakReminderMinute % 60, second: 0, of: .now) ?? .now
+        }
+        set {
+            let c = Calendar.current.dateComponents([.hour, .minute], from: newValue)
+            streakReminderMinute = (c.hour ?? 21) * 60 + (c.minute ?? 0)
+        }
+    }
 
     var reminderTime: Date {
         get {

@@ -45,6 +45,9 @@ struct SettingsView: View {
                             .tint(kind.tint)
                     }
                 }
+                Stepper(value: $preferences.plan.streakMinimumMinutes, in: 5...60, step: 5) {
+                    LabeledContent("Keeps the streak", value: formatMinutes(plan.streakMinimumMinutes))
+                }
                 Toggle("Spaced reviews", isOn: $preferences.plan.reviewsEnabled)
                 if plan.reviewsEnabled {
                     Stepper(value: $preferences.plan.reviewMinutes, in: 5...30, step: 5) {
@@ -54,13 +57,17 @@ struct SettingsView: View {
             } header: {
                 Text("Daily Plan")
             } footer: {
-                Text("The sliders set how new-material time is shared between tracks once the introduction is done (or always, if \"Finish the introduction first\" is off). A finished track hands its time to the others. Review time is used only when reviews are due: interview sections, and deep-dive lectures you graded Partly or Missed. Plan settings sync with iCloud, and changes apply to today's plan right away.")
+                Text("The sliders set how new-material time is shared between tracks once the introduction is done (or always, if \"Finish the introduction first\" is off). A finished track hands its time to the others. Review time is used only when reviews are due: interview sections, and deep-dive lectures you graded Partly or Missed. \"Keeps the streak\" is how much study counts as a day on your streak when you don't finish the whole plan. Plan settings sync with iCloud, and changes apply to today's plan right away.")
             }
 
             Section {
                 Toggle("Daily reminder", isOn: $preferences.remindersEnabled)
                 if preferences.remindersEnabled {
                     DatePicker("Time", selection: $preferences.reminderTime, displayedComponents: .hourAndMinute)
+                    Toggle("Streak reminder", isOn: $preferences.streakReminderEnabled)
+                    if preferences.streakReminderEnabled {
+                        DatePicker("Streak reminder time", selection: $preferences.streakReminderTime, displayedComponents: .hourAndMinute)
+                    }
                 }
                 if notificationsDenied {
                     Text("Notifications are turned off for Coding Academy in System Settings.")
@@ -70,7 +77,7 @@ struct SettingsView: View {
             } header: {
                 Text("Reminders")
             } footer: {
-                Text("You're reminded only on days when your goal isn't done yet.")
+                Text("You're reminded only on days when your goal isn't done yet. The streak reminder comes in the evening, only if you haven't studied enough to keep your streak that day.")
             }
             .onChange(of: preferences.remindersEnabled) { _, enabled in
                 guard enabled else { notificationsDenied = false; return }

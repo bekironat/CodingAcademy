@@ -39,6 +39,9 @@ public struct LanguageInfo: Codable, Sendable, Hashable, Identifiable {
     /// Language (or game engine). Optional in the JSON; entries without it are languages.
     public var category: SubjectCategory
     public var tracks: [TrackFile]
+    /// Optional path inside `Content/` (without `.json`) of what each part lets you build and
+    /// what it adds to a career (see `SkillOutcomes`).
+    public var outcomes: String?
 
     public struct TrackFile: Codable, Sendable, Hashable {
         public var kind: TrackKind
@@ -65,7 +68,7 @@ public struct LanguageInfo: Codable, Sendable, Hashable, Identifiable {
     }
 
     public init(id: String, name: String, systemImage: String, color: String, version: String?,
-                category: SubjectCategory = .language, tracks: [TrackFile]) {
+                category: SubjectCategory = .language, tracks: [TrackFile], outcomes: String? = nil) {
         self.id = id
         self.name = name
         self.systemImage = systemImage
@@ -73,10 +76,11 @@ public struct LanguageInfo: Codable, Sendable, Hashable, Identifiable {
         self.version = version
         self.category = category
         self.tracks = tracks
+        self.outcomes = outcomes
     }
 
     private enum CodingKeys: String, CodingKey {
-        case id, name, systemImage, color, version, category, tracks
+        case id, name, systemImage, color, version, category, tracks, outcomes
     }
 
     public init(from decoder: any Decoder) throws {
@@ -88,6 +92,7 @@ public struct LanguageInfo: Codable, Sendable, Hashable, Identifiable {
         version = try container.decodeIfPresent(String.self, forKey: .version)
         category = try container.decodeIfPresent(SubjectCategory.self, forKey: .category) ?? .language
         tracks = try container.decode([TrackFile].self, forKey: .tracks)
+        outcomes = try container.decodeIfPresent(String.self, forKey: .outcomes)
     }
 
     public func file(for kind: TrackKind) -> TrackFile? { tracks.first { $0.kind == kind } }

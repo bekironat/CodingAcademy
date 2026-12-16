@@ -7,6 +7,7 @@
       "color": "orange",
       "version": "Rust 1.100 · 2024 edition",
       "category": "language",
+      "outcomes": "rust/outcomes",
       "tracks": [
         { "kind": "intro", "file": "rust/intro", "title": "Rust from Zero" },
         { "kind": "cheatsheet", "file": "rust/cheatsheet", "title": "Rust Cheat Sheet" },
@@ -22,6 +23,7 @@
       "color": "purple",
       "version": "C# 14 · .NET 10 LTS (C# 15 notes)",
       "category": "language",
+      "outcomes": "csharp/outcomes",
       "tracks": [
         { "kind": "intro", "file": "csharp/intro", "title": "C# from Zero" },
         { "kind": "cheatsheet", "file": "csharp/cheatsheet", "title": "C# Cheat Sheet" },

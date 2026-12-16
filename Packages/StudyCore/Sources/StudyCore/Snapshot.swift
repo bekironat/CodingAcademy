@@ -21,6 +21,27 @@ public struct StudySnapshot: Codable, Sendable, Hashable {
         public var doneMinutes: Int
         public var streak: Int
         public var isComplete: Bool
+        /// Enough study today to keep the streak (often well before the whole plan is done).
+        public var streakKept: Bool
+        public var freezes: Int
+        /// Minutes of study that keep the streak on this day.
+        public var streakMinimum: Int
+
+        public init(day: Day, items: [Item], plannedMinutes: Int, doneMinutes: Int, streak: Int, isComplete: Bool,
+                    streakKept: Bool = false, freezes: Int = 0, streakMinimum: Int = 10) {
+            self.day = day
+            self.items = items
+            self.plannedMinutes = plannedMinutes
+            self.doneMinutes = doneMinutes
+            self.streak = streak
+            self.isComplete = isComplete
+            self.streakKept = streakKept
+            self.freezes = freezes
+            self.streakMinimum = streakMinimum
+        }
+
+        /// The streak ends tonight unless you study.
+        public var streakAtRisk: Bool { streak > 0 && !streakKept && freezes == 0 }
 
         public var progress: Double {
             plannedMinutes == 0 ? 0 : min(1, Double(items.filter(\.isDone).reduce(0) { $0 + $1.minutes }) / Double(plannedMinutes))
@@ -62,7 +83,8 @@ public struct StudySnapshot: Codable, Sendable, Hashable {
                      title: "Borrowing and references", minutes: 22, isDone: false),
                 Item(unitID: "rust/interview/ownership-and-moves", track: interview, kind: .review, label: "§1",
                      title: "Ownership and moves", minutes: 4, isDone: false),
-            ], plannedMinutes: 50, doneMinutes: 24, streak: 6, isComplete: false)],
+            ], plannedMinutes: 50, doneMinutes: 24, streak: 6, isComplete: false,
+               streakKept: true, freezes: 1, streakMinimum: 10)],
             progress: [TrackProgress(kind: .intro, fraction: 0.25), TrackProgress(kind: .deepDive, fraction: 0),
                        TrackProgress(kind: .interview, fraction: 0.1)])
     }()
@@ -71,6 +93,8 @@ public struct StudySnapshot: Codable, Sendable, Hashable {
 extension Planner {
     public func snapshot(today: Day, days count: Int = 8, log: StudyLog, languageName: String,
                          now: Date = .now) -> StudySnapshot {
+        let last = today.adding(max(count - 1, 0), calendar: calendar)
+        let streaks = streakTimeline(through: last, log: log)
         let entries = (0..<count).map { offset -> StudySnapshot.DayEntry in
             let day = today.adding(offset, calendar: calendar)
             let p = plan(for: day, log: log)
@@ -79,9 +103,12 @@ extension Planner {
                 return StudySnapshot.Item(unitID: unit.id, track: unit.track, kind: item.kind, label: unit.label,
                                           title: unit.title, minutes: item.minutes, isDone: item.isDone)
             }
+            let status = streaks.status(on: day)
             return StudySnapshot.DayEntry(day: day, items: items, plannedMinutes: p.plannedMinutes,
-                                          doneMinutes: p.doneMinutes, streak: streak(on: day, log: log),
-                                          isComplete: p.isComplete)
+                                          doneMinutes: p.doneMinutes, streak: status.current,
+                                          isComplete: p.isComplete, streakKept: status.todayCounts,
+                                          freezes: status.freezes,
+                                          streakMinimum: min(settings.streakMinimumMinutes, max(p.plannedMinutes, 1)))
         }
         let progress = TrackKind.scheduled.compactMap { kind -> StudySnapshot.TrackProgress? in
             let track = Track(language: settings.language, kind: kind)

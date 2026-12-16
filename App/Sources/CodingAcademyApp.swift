@@ -67,6 +67,7 @@ enum AppRoute: Hashable {
     case practice(PracticeMode)
     case settings
     case conceptMap
+    case skills
 
     var unit: UnitRoute? {
         if case .unit(let route) = self { route } else { nil }
@@ -92,6 +93,7 @@ struct RootView: View {
         Group {
             if store.isLoaded {
                 tabs
+                    .overlay { CelebrationOverlay() }
             } else {
                 ProgressView("Preparing your study plan…")
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -109,6 +111,8 @@ struct RootView: View {
         .onChange(of: preferences.plan) { _, _ in store.refresh() }
         .onChange(of: preferences.remindersEnabled) { _, _ in store.refresh() }
         .onChange(of: preferences.reminderMinute) { _, _ in store.refresh() }
+        .onChange(of: preferences.streakReminderEnabled) { _, _ in store.refresh() }
+        .onChange(of: preferences.streakReminderMinute) { _, _ in store.refresh() }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { store.checkDay() }
         }
@@ -287,6 +291,7 @@ extension View {
                 case .practice(let mode): PracticeSessionView(mode: mode)
                 case .settings: SettingsView()
                 case .conceptMap: ConceptMapView()
+                case .skills: SkillsView()
                 }
             }
             .environment(\.unitNavigator, UnitNavigator(path: path))

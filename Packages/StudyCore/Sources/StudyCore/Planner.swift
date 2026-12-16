@@ -16,10 +16,12 @@ public struct PlanSettings: Codable, Sendable, Equatable {
     /// lectures you graded "Partly" or "Missed".
     public var reviewMinutes: Int
     public var reviewsEnabled: Bool
+    /// Minutes of study that keep the streak alive on a day you don't finish the whole plan.
+    public var streakMinimumMinutes: Int
 
     public init(language: String = "rust", dailyMinutes: Int = 60, introWeight: Double = 0.4,
                 deepDiveWeight: Double = 0.35, interviewWeight: Double = 0.25, introFirst: Bool = true,
-                reviewMinutes: Int = 10, reviewsEnabled: Bool = true) {
+                reviewMinutes: Int = 10, reviewsEnabled: Bool = true, streakMinimumMinutes: Int = 10) {
         self.language = language
         self.dailyMinutes = dailyMinutes
         self.introWeight = introWeight
@@ -28,12 +30,14 @@ public struct PlanSettings: Codable, Sendable, Equatable {
         self.introFirst = introFirst
         self.reviewMinutes = reviewMinutes
         self.reviewsEnabled = reviewsEnabled
+        self.streakMinimumMinutes = streakMinimumMinutes
     }
 
     public static let `default` = PlanSettings()
 
     private enum CodingKeys: String, CodingKey {
         case language, dailyMinutes, introWeight, deepDiveWeight, interviewWeight, introFirst, reviewMinutes, reviewsEnabled
+        case streakMinimumMinutes
     }
 
     /// Missing keys keep their defaults, so settings saved by an older version still load.
@@ -48,6 +52,7 @@ public struct PlanSettings: Codable, Sendable, Equatable {
         introFirst = try c.decodeIfPresent(Bool.self, forKey: .introFirst) ?? d.introFirst
         reviewMinutes = try c.decodeIfPresent(Int.self, forKey: .reviewMinutes) ?? d.reviewMinutes
         reviewsEnabled = try c.decodeIfPresent(Bool.self, forKey: .reviewsEnabled) ?? d.reviewsEnabled
+        streakMinimumMinutes = try c.decodeIfPresent(Int.self, forKey: .streakMinimumMinutes) ?? d.streakMinimumMinutes
     }
 
     var effectiveReviewMinutes: Int { reviewsEnabled ? min(max(reviewMinutes, 0), dailyMinutes) : 0 }
@@ -134,6 +139,8 @@ public struct StudyLog: Sendable {
     public private(set) var unitGrades: [String: [Day: RecallGrade]] = [:]
     /// Item (card, question, exercise) → its grades, one per day (the last that day), oldest first.
     public private(set) var itemGrades: [String: [(day: Day, grade: RecallGrade)]] = [:]
+    /// Cards, questions and exercises graded on each day (practice counts toward the streak).
+    public private(set) var gradedCount: [Day: Int] = [:]
     /// Unit → item IDs graded in it, by source.
     private var gradedItems: [String: [RecallSource: Set<String>]] = [:]
 
@@ -154,6 +161,7 @@ public struct StudyLog: Sendable {
         var items: [String: [Day: RecallGrade]] = [:]
         for recall in recalls.sorted(by: { $0.date < $1.date }) {
             let day = Day(recall.date, calendar: calendar)
+            gradedCount[day, default: 0] += 1
             if recall.source.schedulesUnit {
                 unitGrades[recall.unitID, default: [:]][day] = min(unitGrades[recall.unitID]?[day] ?? .got, recall.grade)
             }
@@ -262,6 +270,10 @@ public struct DaySummary: Sendable, Hashable, Identifiable {
     public var plannedMinutes: Int
     public var doneMinutes: Int
     public var goalMet: Bool
+    /// Enough study to keep the streak going (see `Planner.keepsStreak`).
+    public var studied: Bool = false
+    /// A streak freeze covered this day.
+    public var frozen: Bool = false
     public var id: Day { day }
 }
 
@@ -371,52 +383,16 @@ public struct Planner: Sendable {
         return DayPlan(day: day, items: items, extras: extras)
     }
 
-    /// Consecutive days with a completed plan, ending on `day` (or the day before, if `day`
-    /// isn't finished yet). Days with nothing left to plan neither count nor break the streak.
-    public func streak(on day: Day, log: StudyLog) -> Int {
-        guard let first = log.firstDay else { return 0 }
-        var count = plan(for: day, log: log).isComplete ? 1 : 0
-        var cursor = day.adding(-1, calendar: calendar)
-        while cursor >= first {
-            let p = plan(for: cursor, log: log)
-            if p.items.isEmpty {
-                // Nothing left to study that day.
-            } else if p.isComplete {
-                count += 1
-            } else {
-                break
-            }
-            cursor = cursor.adding(-1, calendar: calendar)
-        }
-        return count
-    }
-
-    public func bestStreak(through day: Day, log: StudyLog) -> Int {
-        guard let first = log.firstDay, first <= day else { return 0 }
-        var best = 0
-        var run = 0
-        var cursor = first
-        while cursor <= day {
-            let p = plan(for: cursor, log: log)
-            if p.isComplete {
-                run += 1
-                best = max(best, run)
-            } else if !p.items.isEmpty, cursor < day {
-                run = 0
-            }
-            cursor = cursor.adding(1, calendar: calendar)
-        }
-        return best
-    }
-
     /// One summary per day from `start` through `end`.
-    public func history(from start: Day, through end: Day, log: StudyLog) -> [DaySummary] {
+    public func history(from start: Day, through end: Day, log: StudyLog, timeline: StreakTimeline? = nil) -> [DaySummary] {
         var result: [DaySummary] = []
         var cursor = start
+        let frozen = (timeline ?? streakTimeline(through: end, log: log)).frozenDays
         while cursor <= end {
             let p = plan(for: cursor, log: log)
             result.append(DaySummary(day: cursor, plannedMinutes: p.plannedMinutes, doneMinutes: p.doneMinutes,
-                                     goalMet: p.isComplete))
+                                     goalMet: p.isComplete, studied: keepsStreak(p, log: log),
+                                     frozen: frozen.contains(cursor)))
             cursor = cursor.adding(1, calendar: calendar)
         }
         return result

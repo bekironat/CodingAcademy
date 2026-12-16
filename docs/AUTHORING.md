@@ -24,7 +24,9 @@ All content is Markdown, rendered by the Markdown Viewer engine (CommonMark + Gi
 }
 ```
 
-(JSON has no comments; remove them in the real file.) `file` paths are relative to `Content/`, without `.md`. `answers`, `exercises` and `cardExamples` are optional: a file that is listed but missing is skipped, and the track works without it.
+(JSON has no comments; remove them in the real file.) A subject can also list `"outcomes": "go/outcomes"`, a JSON file for the Skills & Career screen: a `summary` of where the language is used, `roles` (`title`, `detail`), and one `skills` entry per part or phase of the intro, deep dive and interview tracks (`track`, `group` as the part's label such as `"Part II"`, `headline`, `canDo` list, `career`). The tests check that every part has exactly one skill. See `Content/rust/outcomes.json`.
+
+ `file` paths are relative to `Content/`, without `.md`. `answers`, `exercises` and `cardExamples` are optional: a file that is listed but missing is skipped, and the track works without it.
 
 ## Heading layout (all four tracks)
 

@@ -22,6 +22,17 @@ final class StudyStore {
     private(set) var todayPlan = DayPlan(day: .today(), items: [], extras: [])
     private(set) var streak = 0
     private(set) var bestStreak = 0
+    /// Today's streak: freezes, whether today already counts, and whether it's at risk.
+    private(set) var streakStatus = StreakStatus.none
+    /// Every badge for the stats below, earned or not.
+    private(set) var badges: [Badge] = []
+    private(set) var achievementStats = AchievementStats()
+    /// Language ID → what its parts let you build and where it leads.
+    private(set) var outcomes: [String: SkillOutcomes] = [:]
+    /// The current language's skills with progress, in track then part order.
+    private(set) var skills: [SkillProgress] = []
+    /// Moments worth celebrating, shown one at a time by `CelebrationOverlay`.
+    private(set) var celebrations: [Celebration] = []
     private(set) var forecasts: [Track: TrackForecast] = [:]
     /// Key-definition cards from every subject's lectures, in manifest and study order.
     private(set) var allFlashcards: [Flashcard] = []
@@ -51,6 +62,7 @@ final class StudyStore {
         let loaded = await ContentLoader.load()
         manifest = loaded.manifest
         contents = loaded.contents
+        outcomes = loaded.outcomes
         catalog = Catalog(tracks: manifest.languages.flatMap(\.trackList).compactMap { contents[$0]?.catalog })
         // A language removed from the content falls back to the first one.
         if manifest.language(preferences.plan.language) == nil, let first = manifest.languages.first {
@@ -126,13 +138,87 @@ final class StudyStore {
         guard isLoaded else { return }
         let planner = planner
         todayPlan = planner.plan(for: today, log: log)
-        streak = planner.streak(on: today, log: log)
-        bestStreak = max(streak, planner.bestStreak(through: today, log: log))
+        let previous = (day: celebrationBaseline?.day, plan: celebrationBaseline?.goalDone, streak: celebrationBaseline?.streakKept)
+        let timeline = planner.streakTimeline(through: today, log: log)
+        streakStatus = timeline.status(on: today)
+        streak = streakStatus.current
+        bestStreak = max(streak, streakStatus.best)
         forecasts = Dictionary(uniqueKeysWithValues: catalog.tracks.map {
             ($0.track, planner.forecast(for: $0.track, today: today, log: log))
         })
+        updateAchievements(planner, timeline: timeline)
+
+        // Celebrate what changed since the last refresh on the same day (never on launch).
+        if previous.day == today {
+            if todayPlan.isComplete, previous.plan == false {
+                celebrate(.goalDone(streak: streak))
+            } else if streakStatus.todayCounts, previous.streak == false {
+                celebrate(.streakKept(streak))
+            }
+        }
+        celebrationBaseline = (today, todayPlan.isComplete, streakStatus.todayCounts)
         publish(planner)
     }
+
+    // MARK: Motivation
+
+    private var celebrationBaseline: (day: Day, goalDone: Bool, streakKept: Bool)?
+    private static let celebratedKey = "celebratedAchievements"
+
+    private func updateAchievements(_ planner: Planner, timeline: StreakTimeline) {
+        skills = outcomes[preferences.plan.language]?.progress(language: preferences.plan.language, catalog: catalog, log: log) ?? []
+        let allSkills = outcomes.flatMap { $0.value.progress(language: $0.key, catalog: catalog, log: log) }
+
+        var stats = AchievementStats()
+        stats.bestStreak = bestStreak
+        stats.unitsLearned = log.learnedDay.keys.filter { catalog.unit($0) != nil }.count
+        stats.reviews = log.reviewDays.values.reduce(0) { $0 + $1.count }
+        stats.practiceGraded = recalls.filter { $0.itemID != $0.unitID }.count
+        stats.minutesStudied = totalMinutesStudied
+        if let first = log.firstDay, first <= today {
+            stats.goalDays = planner.history(from: first, through: today, log: log, timeline: timeline).filter(\.goalMet).count
+        }
+        stats.skillsUnlocked = allSkills.filter(\.isUnlocked).count
+        stats.finishedTracks = catalog.tracks.filter { $0.track.kind.isScheduled && !$0.studyUnits.isEmpty }
+            .filter { $0.studyUnits.allSatisfy { log.isLearned($0.id) } }
+            .map { .init(id: $0.track.id, title: title(of: $0.track)) }
+        achievementStats = stats
+        badges = Achievements.badges(for: stats)
+
+        // Anything earned for the first time gets a celebration. On the very first run, what's
+        // already earned is recorded quietly.
+        let defaults = UserDefaults.standard
+        let earnedIDs = badges.filter(\.isEarned).map(\.id) + allSkills.filter(\.isUnlocked).map { "skill:" + $0.id }
+        guard let seenList = defaults.stringArray(forKey: Self.celebratedKey) else {
+            defaults.set(earnedIDs, forKey: Self.celebratedKey)
+            return
+        }
+        let seen = Set(seenList)
+        let newIDs = earnedIDs.filter { !seen.contains($0) }
+        guard !newIDs.isEmpty else { return }
+        defaults.set(seenList + newIDs, forKey: Self.celebratedKey)
+        for skill in allSkills where newIDs.contains("skill:" + skill.id) { celebrate(.skill(skill)) }
+        for badge in Achievements.newlyEarned(badges, seen: seen) { celebrate(.badge(badge)) }
+    }
+
+    private func celebrate(_ celebration: Celebration) {
+        guard !celebrations.contains(where: { $0.id == celebration.id }) else { return }
+        celebrations.append(celebration)
+    }
+
+    func dismissCelebration() {
+        if !celebrations.isEmpty { celebrations.removeFirst() }
+    }
+
+    /// Minutes of lessons, lectures, sections and reviews done, in every language.
+    var totalMinutesStudied: Int {
+        let learned = log.learnedDay.keys.reduce(0) { $0 + (catalog.unit($1)?.minutes ?? 0) }
+        let reviewed = log.reviewDays.reduce(0) { $0 + (catalog.unit($1.key)?.reviewMinutes ?? 0) * $1.value.count }
+        return learned + reviewed
+    }
+
+    /// The current language's career overview, if its content has one.
+    var currentOutcomes: SkillOutcomes? { outcomes[preferences.plan.language] }
 
     /// Writes the widget snapshot and reschedules reminders.
     private func publish(_ planner: Planner) {
@@ -145,7 +231,8 @@ final class StudyStore {
         StudySession.shared.sync()
         let enabled = preferences.remindersEnabled
         let minute = preferences.reminderMinute
-        Task { await Reminders.reschedule(snapshot, enabled: enabled, minuteOfDay: minute) }
+        let nudge = preferences.streakReminderEnabled ? preferences.streakReminderMinute : nil
+        Task { await Reminders.reschedule(snapshot, enabled: enabled, minuteOfDay: minute, streakMinute: nudge) }
     }
 
     // MARK: Queries

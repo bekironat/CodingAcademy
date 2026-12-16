@@ -29,11 +29,15 @@ Game engines (Unity, Unreal Engine, Godot) live in a separate app, GameDev Acade
 - **Recall grading**: after a lecture's model answers and at the end of each review, grade yourself **Missed / Partly / Got It**. Got It moves the unit to the next interval, Partly repeats the current one, Missed brings it back tomorrow. Exercise results and mock-interview grades count too (the lowest grade of the day wins); flashcard grades have their own schedule.
 - **A stable plan**: each day's plan depends only on what you finished *before* that day, so it doesn't move while you tick items off, and every device computes the same plan.
 - Lessons are never split; the last track of the day fills what's left of the hour, but always gets at least one unit.
-- **Streaks**, **progress**, **reminders**, the **widget** and **iCloud sync** work as in Swift Academy.
+- **Streaks**: a day counts once you study a few minutes (10 by default, set in Settings), finish the plan, or grade 10 practice items. Every 7 studied days earn a **streak freeze** (hold up to 2), which covers a missed day by itself. Streaks are worked out from your study history, so they sync like everything else.
+- **Progress**, **reminders**, the **widget** and **iCloud sync** work as in Swift Academy.
 
 ## Features
 
-- **Today**: progress ring, streak and the day's items, grouped by track, with check-off buttons.
+- **Today**: a progress ring for the plan with an inner ring for the minutes that keep the streak, the streak and freezes, and the day's items, grouped by track, with check-off buttons.
+- **Celebrations**: a toast, confetti and a haptic when the streak is kept for the day, the plan is done, a badge is earned or a skill is unlocked.
+- **Skills & Career**: what each finished part or phase lets you build and what it adds to your career, plus where the language is used and the roles it leads to (from `Content/<id>/outcomes.json`).
+- **Reminders**: the daily reminder, plus an evening streak reminder only on days the streak isn't kept yet.
 - **Learn**: the subject's home, with its four tracks, progress in each, and "Continue" links to the next unit of each track.
 - **Track lists**: every lesson, section or lecture grouped by part, with search.
 - **Reader**: the Markdown Viewer renderer (syntax-highlighted Rust, tables, callouts, Mermaid diagrams, collapsible `<details>` answers), links between sections, previous/next navigation (on the Mac also ⌥⌘← / ⌥⌘→), text size, wrap and line-number options. Links to Markdown on the web (GitHub READMEs, raw `.md` files) open inside the app; other web pages open in the browser.
@@ -41,7 +45,7 @@ Game engines (Unity, Unreal Engine, Godot) live in a separate app, GameDev Acade
   - **Flashcards** from each lecture's Key definitions, with code or diagram examples when the subject has a card-examples file. Cards have their own spaced schedule (1, 3, 7, 16, 35 and 80 days; a missed card comes back tomorrow), up to 10 new cards a day from lectures you've studied. The session menu has **Start Over**, **Practice All Studied Cards** (up to 30, last missed first) and **Reset Card Progress**.
   - **Mock Interview**: random questions from the interview guide against a timer (3–15 questions, 1–5 minutes each). Answer out loud, reveal the model answer and grade yourself; missed or half-known questions come first next time.
   - **Exercises**: up to ten predict-the-output and multiple-choice questions from lectures you've studied, checked by the app. Each lecture's exercises are also at the end of the lecture.
-- **Progress**: streaks, time studied, per-track forecasts with finish dates, the last 14 days, a 12-week heat map and progress per part.
+- **Progress**: streaks and freezes, badges (earned and still ahead, with progress), a link to Skills & Career, time studied, per-track forecasts with finish dates, the last 14 days, a 12-week heat map and progress per part.
 - **Offline Reading** (Settings): downloads the Markdown documents on the web that lessons link to, after a confirmation, so they open without a connection.
 - **Shortcuts and Siri**: *Start Today's Session* opens the next item of today's plan, *Quiz Me* starts flashcards, a mock interview or exercises, and *Today's Study Progress* says how far along today's plan is without opening the app.
 - **Live Activity** (iPhone): *Start Study Session* on Today shows the current item, items done and minutes left on the Lock Screen and in the Dynamic Island; it ends by itself when the plan is done.
@@ -107,7 +111,7 @@ The catalog and answer tests run against every language in `Content/languages.js
 
 Adding a subject is a content change; no Swift code changes are needed. See [docs/AUTHORING.md](docs/AUTHORING.md). In short:
 
-1. Create `Content/<id>/` with `intro.md`, `cheatsheet.md`, `interview.md`, `deep-dive.md` and optionally `deep-dive-answers.md`, `deep-dive-exercises.md` and `deep-dive-card-examples.md`, following the authoring guide.
+1. Create `Content/<id>/` with `intro.md`, `cheatsheet.md`, `interview.md`, `deep-dive.md` and optionally `deep-dive-answers.md`, `deep-dive-exercises.md`, `deep-dive-card-examples.md` and `outcomes.json`, following the authoring guide.
 2. Add an entry to `Content/languages.json`.
 3. Run `swift test` in `Packages/StudyCore`, then build.
 

@@ -7,6 +7,8 @@ enum ContentLoader {
     struct Loaded: Sendable {
         var manifest: ContentManifest
         var contents: [Track: TrackContent]
+        /// Language ID → what its parts let you build, and where it leads.
+        var outcomes: [String: SkillOutcomes] = [:]
     }
 
     private static func url(_ path: String, extension ext: String) -> URL? {
@@ -53,7 +55,13 @@ enum ContentLoader {
             }
             return result
         }
-        return Loaded(manifest: manifest, contents: contents)
+        var outcomes: [String: SkillOutcomes] = [:]
+        for language in manifest.languages {
+            guard let path = language.outcomes, let url = url(path, extension: "json"),
+                  let data = try? Data(contentsOf: url), let decoded = try? SkillOutcomes.decode(data) else { continue }
+            outcomes[language.id] = decoded
+        }
+        return Loaded(manifest: manifest, contents: contents, outcomes: outcomes)
     }
 }
 
