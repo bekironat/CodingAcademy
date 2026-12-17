@@ -115,7 +115,7 @@ enum Fixtures {
 
 /// Unit counts and first IDs for the other subjects, so accidental restructuring shows up.
 @Suite struct SubjectCatalogTests {
-    @Test(arguments: ["csharp", "swift"])
+    @Test(arguments: ["csharp", "swift", "cs"])
     func introHasTwentyLessonsInFiveParts(_ id: String) throws {
         let content = try Fixtures.content(id, .intro)
         let lessons = content.catalog.units.filter { $0.label.hasPrefix("Lesson") }
@@ -126,7 +126,7 @@ enum Fixtures {
         #expect(Set(content.catalog.units.filter(\.isReference).map(\.title)) == ["How to use this guide", "References"])
     }
 
-    @Test(arguments: ["csharp"])
+    @Test(arguments: ["csharp", "cs"])
     func deepDiveHasThirteenLecturesInFourPhases(_ id: String) throws {
         let content = try Fixtures.content(id, .deepDive)
         let lectures = content.catalog.units.filter { $0.label.hasPrefix("Lecture") }
@@ -136,7 +136,7 @@ enum Fixtures {
         #expect(lectures.allSatisfy { (10...90).contains($0.minutes) }, "\(lectures.map(\.minutes))")
     }
 
-    @Test(arguments: ["csharp", "swift"])
+    @Test(arguments: ["csharp", "swift", "cs"])
     func interviewHasThirtyNumberedSections(_ id: String) throws {
         let content = try Fixtures.content(id, .interview)
         let sections = content.catalog.units.filter { $0.label.hasPrefix("§") }
@@ -148,6 +148,7 @@ enum Fixtures {
     @Test func cheatSheetsAreAllReference() throws {
         #expect(try Fixtures.content("csharp", .cheatsheet).catalog.units.filter { $0.label.hasPrefix("§") }.count == 27)
         #expect(try Fixtures.content("swift", .cheatsheet).catalog.units.filter { $0.label.hasPrefix("§") }.count == 106)
+        #expect(try Fixtures.content("cs", .cheatsheet).catalog.units.filter { $0.label.hasPrefix("§") }.count == 27)
     }
 
     @Test func firstInterviewSectionIDs() throws {
@@ -155,6 +156,8 @@ enum Fixtures {
                 == "csharp/interview/value-types-and-reference-types")
         #expect(try Fixtures.content("swift", .interview).catalog.units.first { $0.label == "§1" }?.id
                 == "swift/interview/values-and-references")
+        #expect(try Fixtures.content("cs", .interview).catalog.units.first { $0.label == "§1" }?.id
+                == "cs/interview/big-o-and-complexity-analysis")
     }
 
     /// Swift's deep dive is the 68-week course ported from Swift Academy, labelled by week.
@@ -195,7 +198,7 @@ enum Fixtures {
     @Test func bundledSubjectsAreGrouped() throws {
         let manifest = try Fixtures.manifest.get()
         let groups = manifest.groups
-        #expect(groups.map { $0.category } == [.language])
+        #expect(groups.map { $0.category } == [.language, .fundamentals])
         #expect(groups.first?.subjects.map { $0.id } == ["rust", "csharp", "swift"])
     }
 
@@ -204,6 +207,13 @@ enum Fixtures {
         let manifest = try ContentManifest.decode(Data(json.utf8))
         #expect(manifest.languages.first?.category == .language)
         #expect(manifest.languages.first?.version == nil)
+    }
+
+    @Test func csFundamentalsHasItsOwnPickerGroup() throws {
+        let manifest = try Fixtures.manifest.get()
+        #expect(manifest.language("cs")?.category == .fundamentals)
+        #expect(manifest.groups.map(\.category) == [.language, .fundamentals])
+        #expect(manifest.groups.last?.category.title == "Computer Science")
     }
 
     @Test func categoryRoundTrips() throws {

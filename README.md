@@ -1,6 +1,6 @@
 # Coding Academy
 
-A daily study app for programming languages, for iPhone, iPad and Mac. It is built on the same design as Swift Academy and renders its lessons with the Markdown Viewer engine.
+A daily study app for programming languages and computer science fundamentals, for iPhone, iPad and Mac. It is built on the same design as Swift Academy and renders its lessons with the Markdown Viewer engine.
 
 Every subject has four tracks, each written as one Markdown file:
 
@@ -18,6 +18,7 @@ Current subjects:
 | **Rust** | Language | Rust 1.100, 2024 edition | 20 lessons | 23 sections | 30 sections | 13 lectures |
 | **C#** | Language | C# 14 on .NET 10 LTS, with C# 15 / .NET 11 notes | 20 lessons | 27 sections | 30 sections | 13 lectures |
 | **Swift** | Language | Swift 6.4, Swift 6 language mode, iOS 27 | 20 lessons | 106 sections | 30 sections | 68 weekly lectures |
+| **CS Fundamentals** | Computer Science | Language-neutral: data structures, algorithms, complexity, concurrency, memory, OS, networking, databases, system design, OOP; examples in Python | 20 lessons | 27 sections | 30 sections | 13 lectures |
 
 Swift's cheat sheet and deep dive (with its model answers, exercises and flashcard examples) are ported from Swift Academy, which stays a separate app; its intro and interview guide were written for Coding Academy.
 

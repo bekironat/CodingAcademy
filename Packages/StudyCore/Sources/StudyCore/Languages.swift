@@ -2,8 +2,10 @@ import Foundation
 
 /// What kind of subject an entry is. The app groups subjects by category in its pickers.
 public enum SubjectCategory: String, Codable, Sendable, Hashable, CaseIterable, Identifiable {
-    /// A programming language: Rust, C#.
+    /// A programming language: Rust, C#, Swift.
     case language
+    /// Language-neutral computer science: data structures, algorithms, concurrency, systems.
+    case fundamentals
     /// A game engine. Coding Academy ships none; the case stays so the manifest format is shared
     /// with GameDev Academy.
     case engine
@@ -14,6 +16,7 @@ public enum SubjectCategory: String, Codable, Sendable, Hashable, CaseIterable, 
     public var title: String {
         switch self {
         case .language: "Languages"
+        case .fundamentals: "Computer Science"
         case .engine: "Game Engines"
         }
     }

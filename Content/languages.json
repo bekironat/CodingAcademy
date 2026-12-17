@@ -47,6 +47,22 @@
         { "kind": "deepDive", "file": "swift/deep-dive", "title": "Swift Deep Dive", "answers": "swift/deep-dive-answers",
           "exercises": "swift/deep-dive-exercises", "cardExamples": "swift/deep-dive-card-examples" }
       ]
+    },
+    {
+      "id": "cs",
+      "name": "CS Fundamentals",
+      "systemImage": "cpu",
+      "color": "teal",
+      "version": "Language-neutral · Python examples",
+      "category": "fundamentals",
+      "outcomes": "cs/outcomes",
+      "tracks": [
+        { "kind": "intro", "file": "cs/intro", "title": "CS Fundamentals from Zero" },
+        { "kind": "cheatsheet", "file": "cs/cheatsheet", "title": "CS Fundamentals Cheat Sheet" },
+        { "kind": "interview", "file": "cs/interview", "title": "CS Fundamentals Interview Guide" },
+        { "kind": "deepDive", "file": "cs/deep-dive", "title": "CS Fundamentals Deep Dive", "answers": "cs/deep-dive-answers",
+          "exercises": "cs/deep-dive-exercises", "cardExamples": "cs/deep-dive-card-examples" }
+      ]
     }
   ]
 }

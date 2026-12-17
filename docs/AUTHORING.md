@@ -4,7 +4,7 @@ All content is Markdown, rendered by the Markdown Viewer engine (CommonMark + Gi
 
 ## The manifest
 
-`Content/languages.json` lists each subject (a programming language). The optional `category` decides where the subject appears in the app's pickers; Coding Academy uses only `"language"` (game engines belong in GameDev Academy, which shares this format).
+`Content/languages.json` lists each subject (a programming language). The optional `category` decides where the subject appears in the app's pickers: `"language"` subjects are listed under Languages and `"fundamentals"` subjects (language-neutral computer science, such as `cs`) under Computer Science. Game engines belong in GameDev Academy, which shares this format and uses `"engine"`.
 
 ```json
 {
@@ -13,7 +13,7 @@ All content is Markdown, rendered by the Markdown Viewer engine (CommonMark + Gi
   "systemImage": "hare",         // SF Symbol
   "color": "cyan",               // red orange yellow green mint teal cyan blue indigo purple pink brown
   "version": "Go 1.27",
-  "category": "language",       // "language" (the default when left out) or "engine"
+  "category": "language",       // "language" (the default when left out), "fundamentals" or "engine"
   "tracks": [
     { "kind": "intro",      "file": "go/intro",      "title": "Go from Zero" },
     { "kind": "cheatsheet", "file": "go/cheatsheet", "title": "Go Cheat Sheet" },
@@ -83,7 +83,7 @@ Every value has exactly one owner...
 
 The Practice tab's **Mock Interview** uses these questions: every `####` heading in a section is a question, anything between the heading and the `<details>` block (such as code to read) is shown with it, and the inside of the `<details>` block is the model answer. A heading with no `<details>` block after it is left out. Question IDs come from the heading text, so rewording a question resets its practice history.
 
-**Deep Dive**: each lecture has these `####` sections: You will be able to, Why this matters, Key definitions, How it works, *Subject* example (Rust example, C# example), Walk through, Pitfall, Verify it, **Check your understanding** (a numbered list), **Discussion question**, Summary.
+**Deep Dive**: each lecture has these `####` sections: You will be able to, Why this matters, Key definitions, How it works, *Subject* example (Rust example, C# example; Code example for CS Fundamentals), Walk through, Pitfall, Verify it, **Check your understanding** (a numbered list), **Discussion question**, Summary.
 
 **Key definitions** become the Practice tab's flashcards: the term on the front, the definition on the back. Write them as a bullet list, one term per item, with the term in bold followed by a colon:
 
@@ -103,8 +103,9 @@ A `#####` heading per term with the definition below it works too. A card's ID i
 | `rust` | language | Rust 1.100, 2024 edition | 20 lessons | 23 sections | 30 sections | 13 lectures |
 | `csharp` | language | C# 14 / .NET 10 LTS, C# 15 notes | 20 lessons | 27 sections | 30 sections | 13 lectures |
 | `swift` | language | Swift 6.4, Swift 6 language mode | 20 lessons | 106 sections | 30 sections | 68 weekly lectures (labelled `Week NN`, anchors `week-NN`) |
+| `cs` | fundamentals | Language-neutral; examples in Python (Rust, C, SQL where needed) | 20 lessons | 27 sections | 30 sections | 13 lectures |
 
-Code blocks use the fence language of the subject (`rust`, `csharp`, `xml`, `bash`, …); the renderer highlights the languages it knows and shows others as plain monospaced text.
+Code blocks use the fence language of the subject (`rust`, `csharp`, `xml`, `bash`, …; `python` for CS Fundamentals); the renderer highlights the languages it knows and shows others as plain monospaced text.
 
 ## Model answers for the Deep Dive
 
