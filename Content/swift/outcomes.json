@@ -1,0 +1,271 @@
+{
+  "summary": "Swift is the language of every Apple platform: iPhone, iPad, Mac, Apple Watch, Apple TV and Vision Pro. It also runs on servers, Linux, Windows, embedded chips and WebAssembly. Companies hire Swift developers to build and maintain apps that millions of people use every day, and the deeper skills in this course (memory, systems, graphics, concurrency) are what separate an app developer from a senior engineer who can make those apps fast, reliable and new.",
+  "roles": [
+    {
+      "title": "iOS and macOS app developer",
+      "detail": "Builds and ships apps with SwiftUI, UIKit and AppKit: the most common Swift job, at startups, agencies and large companies."
+    },
+    {
+      "title": "Senior or staff iOS engineer",
+      "detail": "Owns architecture, performance, concurrency and code review for an app team. Expected to know what Swift compiles to and why."
+    },
+    {
+      "title": "Graphics, games and spatial computing developer",
+      "detail": "Metal, RealityKit and visionOS work: rendering, 3D scenes, AR and Vision Pro apps."
+    },
+    {
+      "title": "Apple Intelligence and on-device AI developer",
+      "detail": "Adds Foundation Models, App Intents, Siri and Shortcuts integration to apps, a fast-growing area since iOS 26."
+    },
+    {
+      "title": "Server-side and systems Swift engineer",
+      "detail": "Backend services with Vapor or Hummingbird, command-line tools, Linux services, embedded Swift and WebAssembly."
+    },
+    {
+      "title": "Developer tools and platform engineer",
+      "detail": "Builds SDKs, Swift packages, build tooling and frameworks other developers depend on."
+    }
+  ],
+  "skills": [
+    {
+      "track": "intro",
+      "group": "Part I",
+      "headline": "Write and run real Swift programs",
+      "canDo": [
+        "Create, build and run packages with Swift Package Manager",
+        "Write small programs with constants, variables, control flow and functions",
+        "Read compiler diagnostics and apply their fix-its"
+      ],
+      "career": "You can follow Swift code in tutorials, sample projects and code reviews, the first step towards working on any Apple-platform codebase."
+    },
+    {
+      "track": "intro",
+      "group": "Part II",
+      "headline": "Handle missing values, text and collections safely",
+      "canDo": [
+        "Unwrap optionals without force-unwrapping",
+        "Process Unicode text correctly with String and Substring",
+        "Transform arrays, dictionaries and sets with closures"
+      ],
+      "career": "These are the everyday tools of every Swift codebase; using them idiomatically is what reviewers look for in a junior developer."
+    },
+    {
+      "track": "intro",
+      "group": "Part III",
+      "headline": "Model real data and handle errors properly",
+      "canDo": [
+        "Choose between structs, classes and enums for a model",
+        "Make invalid states unrepresentable with enums and associated values",
+        "Report and handle failures with throws, typed throws and defer"
+      ],
+      "career": "Good data modelling is the basis of maintainable apps and of most take-home interview exercises."
+    },
+    {
+      "track": "intro",
+      "group": "Part IV",
+      "headline": "Write reusable, generic code without leaks",
+      "canDo": [
+        "Design protocols with default implementations in extensions",
+        "Write generic functions and types, and choose between some and any",
+        "Find and break retain cycles with weak, unowned and capture lists"
+      ],
+      "career": "Protocol-oriented design and memory management come up in nearly every iOS interview beyond the junior level."
+    },
+    {
+      "track": "intro",
+      "group": "Part V",
+      "headline": "Build, test and ship a concurrent program",
+      "canDo": [
+        "Run work concurrently with async let, task groups and actors",
+        "Pass the Swift 6 data-race checks with Sendable and @MainActor",
+        "Structure a package into a tested library and a thin executable"
+      ],
+      "career": "You can contribute to a modern Swift 6 codebase and write the tests that let a team ship with confidence."
+    },
+    {
+      "track": "deepDive",
+      "group": "Phase I",
+      "headline": "Know what your Swift code costs",
+      "canDo": [
+        "Predict the size, alignment and layout of your types",
+        "Spot hidden ARC traffic and retain cycles from closure captures",
+        "Measure dispatch and generic specialization instead of guessing",
+        "Build your own copy-on-write collection"
+      ],
+      "career": "This is the knowledge behind confident performance reviews and senior interview answers: you can explain why code is slow, not just that it is."
+    },
+    {
+      "track": "deepDive",
+      "group": "Phase II",
+      "headline": "Own memory safely, without a garbage collector",
+      "canDo": [
+        "Use borrowing, consuming and noncopyable types to model resources",
+        "Work with Span and inline storage for zero-copy code",
+        "Write unsafe allocation code and wrap it behind a safe API",
+        "Build a binary parser that can't read out of bounds"
+      ],
+      "career": "Modern Swift ownership is new, and few developers know it well. It marks you as someone who can write the fast, safe core of an app or framework."
+    },
+    {
+      "track": "deepDive",
+      "group": "Phase III",
+      "headline": "Write real systems code on POSIX",
+      "canDo": [
+        "Read and write files with file descriptors, handling short I/O",
+        "Walk directories, map files into memory and run child processes",
+        "Build a TCP client and an incremental HTTP parser",
+        "Write an event loop with backpressure"
+      ],
+      "career": "Opens server-side Swift, command-line tools and infrastructure work, and makes you the person who understands what networking and file APIs do underneath."
+    },
+    {
+      "track": "deepDive",
+      "group": "Phase IV",
+      "headline": "Bridge Swift to C, C++ and hardware",
+      "canDo": [
+        "Call C libraries and pass callbacks with clear ownership",
+        "Use C++ types from Swift with RAII boundaries",
+        "Read SIL and LLVM IR to check what the compiler did",
+        "Write embedded Swift state machines for microcontrollers"
+      ],
+      "career": "Interop is how Swift gets into existing codebases. These skills are valued on framework, SDK, embedded and performance teams."
+    },
+    {
+      "track": "deepDive",
+      "group": "Phase V",
+      "headline": "Ship Swift to the web with WebAssembly",
+      "canDo": [
+        "Compile Swift to WASI and to the browser",
+        "Manage linear memory and JavaScript object lifetimes",
+        "Build a deterministic engine core that runs on any platform",
+        "Measure and batch calls across the Wasm boundary"
+      ],
+      "career": "Lets you share one Swift core between Apple apps, the web and other platforms, a rare skill as Swift's WebAssembly support grows."
+    },
+    {
+      "track": "deepDive",
+      "group": "Phase VI",
+      "headline": "Build a software renderer from the math up",
+      "canDo": [
+        "Work with vectors, bases and coordinate conventions",
+        "Apply transforms, projection and clipping",
+        "Rasterize triangles with barycentric interpolation",
+        "Write a renderer with depth testing and textures"
+      ],
+      "career": "The graphics foundation behind games, AR, charts and custom drawing. Interviewers for graphics roles expect exactly this math."
+    },
+    {
+      "track": "deepDive",
+      "group": "Phase VII",
+      "headline": "Program the GPU with Metal",
+      "canDo": [
+        "Run compute kernels and reductions on the GPU",
+        "Lay out data that the CPU and GPU share correctly",
+        "Render offscreen with Metal pipelines",
+        "Keep frames in flight in sync and profile GPU time"
+      ],
+      "career": "Metal skills open games, graphics, video, machine learning and visionOS roles, which pay well because few developers have them."
+    },
+    {
+      "track": "deepDive",
+      "group": "Phase VIII",
+      "headline": "Make scenes look and perform like the real thing",
+      "canDo": [
+        "Light scenes correctly with normals and color spaces",
+        "Speed up rendering and picking with spatial acceleration structures",
+        "Handle numeric edge cases robustly"
+      ],
+      "career": "Moves you from drawing triangles to shipping graphics that look right, the level expected on rendering and game engine teams."
+    },
+    {
+      "track": "deepDive",
+      "group": "Phase IX",
+      "headline": "Design, test and defend a whole system",
+      "canDo": [
+        "Design a multi-backend architecture with clear protocol contracts",
+        "Test the same behavior across backends and gather release evidence",
+        "Make builds reproducible and plan long-term maintenance"
+      ],
+      "career": "A finished capstone is a portfolio piece, and explaining its design is the kind of system-design conversation senior interviews are built on."
+    },
+    {
+      "track": "deepDive",
+      "group": "Phase X",
+      "headline": "Build SwiftUI apps that stay fast and correct",
+      "canDo": [
+        "Explain view identity, lifetime and state ownership",
+        "Use Observation and measure view updates",
+        "Write custom layouts and adaptive interfaces",
+        "Handle async work, images, video, animation, navigation and UIKit/AppKit interop"
+      ],
+      "career": "SwiftUI internals are what most iOS job interviews now probe. This is the day-to-day expertise of a senior app developer."
+    },
+    {
+      "track": "deepDive",
+      "group": "Phase XI",
+      "headline": "Build 3D and AR experiences with RealityKit",
+      "canDo": [
+        "Build scenes with entities, components and systems",
+        "Load USD assets, add materials, lighting and procedural meshes",
+        "Add animation, physics, gestures and AR anchors",
+        "Profile and scale scenes with instancing and level of detail"
+      ],
+      "career": "RealityKit is the path to visionOS and AR apps, a growing area where experienced developers are still scarce."
+    },
+    {
+      "track": "interview",
+      "group": "Part I",
+      "headline": "Answer core Swift interview questions",
+      "canDo": [
+        "Explain value and reference semantics, optionals and strings precisely",
+        "Discuss closures, enums, pattern matching and error handling with examples",
+        "Spot the classic crashes and pitfalls in code you're shown"
+      ],
+      "career": "Screening calls and first technical rounds for iOS roles are mostly these questions."
+    },
+    {
+      "track": "interview",
+      "group": "Part II",
+      "headline": "Discuss protocols and generics like a senior",
+      "canDo": [
+        "Explain some versus any, witness tables and protocol-extension dispatch",
+        "Talk through Codable, property wrappers, macros and @Observable",
+        "Describe what changed in Swift 6 and why"
+      ],
+      "career": "Type-system depth is what separates mid-level from senior answers."
+    },
+    {
+      "track": "interview",
+      "group": "Part III",
+      "headline": "Talk about memory and performance",
+      "canDo": [
+        "Explain ARC, retain cycles and copy-on-write from first principles",
+        "Reason about dispatch, optimization levels, layout and ownership",
+        "Describe how Swift interoperates with C and unsafe memory"
+      ],
+      "career": "Performance and memory questions decide senior and staff-level iOS and systems interviews."
+    },
+    {
+      "track": "interview",
+      "group": "Part IV",
+      "headline": "Handle any concurrency question",
+      "canDo": [
+        "Explain tasks, structured concurrency and cancellation",
+        "Discuss actors, reentrancy, Sendable and isolation in Swift 6.2",
+        "Migrate callback, GCD and Combine code to async/await"
+      ],
+      "career": "Concurrency is the most-asked advanced topic in current Swift interviews."
+    },
+    {
+      "track": "interview",
+      "group": "Part V",
+      "headline": "Pass app design and coding rounds",
+      "canDo": [
+        "Design SwiftUI app architecture, state and offline sync",
+        "Integrate App Intents, widgets, Live Activities and Foundation Models",
+        "Implement LRU caches, queues and async helpers under time pressure"
+      ],
+      "career": "These rounds decide offers for iOS engineer roles at product companies."
+    }
+  ]
+}

@@ -102,6 +102,7 @@ A `#####` heading per term with the definition below it works too. A card's ID i
 |---|---|---|---|---|---|---|
 | `rust` | language | Rust 1.100, 2024 edition | 20 lessons | 23 sections | 30 sections | 13 lectures |
 | `csharp` | language | C# 14 / .NET 10 LTS, C# 15 notes | 20 lessons | 27 sections | 30 sections | 13 lectures |
+| `swift` | language | Swift 6.4, Swift 6 language mode | 20 lessons | 106 sections | 30 sections | 68 weekly lectures (labelled `Week NN`, anchors `week-NN`) |
 
 Code blocks use the fence language of the subject (`rust`, `csharp`, `xml`, `bash`, …); the renderer highlights the languages it knows and shows others as plain monospaced text.
 

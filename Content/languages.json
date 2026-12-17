@@ -31,6 +31,22 @@
         { "kind": "deepDive", "file": "csharp/deep-dive", "title": "C# Deep Dive", "answers": "csharp/deep-dive-answers",
           "exercises": "csharp/deep-dive-exercises", "cardExamples": "csharp/deep-dive-card-examples" }
       ]
+    },
+    {
+      "id": "swift",
+      "name": "Swift",
+      "systemImage": "swift",
+      "color": "red",
+      "version": "Swift 6.4 · Swift 6 language mode",
+      "category": "language",
+      "outcomes": "swift/outcomes",
+      "tracks": [
+        { "kind": "intro", "file": "swift/intro", "title": "Swift from Zero" },
+        { "kind": "cheatsheet", "file": "swift/cheatsheet", "title": "Swift Cheat Sheet" },
+        { "kind": "interview", "file": "swift/interview", "title": "Swift Interview Guide" },
+        { "kind": "deepDive", "file": "swift/deep-dive", "title": "Swift Deep Dive", "answers": "swift/deep-dive-answers",
+          "exercises": "swift/deep-dive-exercises", "cardExamples": "swift/deep-dive-card-examples" }
+      ]
     }
   ]
 }

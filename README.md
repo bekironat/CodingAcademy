@@ -17,6 +17,9 @@ Current subjects:
 |---|---|---|---|---|---|---|
 | **Rust** | Language | Rust 1.100, 2024 edition | 20 lessons | 23 sections | 30 sections | 13 lectures |
 | **C#** | Language | C# 14 on .NET 10 LTS, with C# 15 / .NET 11 notes | 20 lessons | 27 sections | 30 sections | 13 lectures |
+| **Swift** | Language | Swift 6.4, Swift 6 language mode, iOS 27 | 20 lessons | 106 sections | 30 sections | 68 weekly lectures |
+
+Swift's cheat sheet and deep dive (with its model answers, exercises and flashcard examples) are ported from Swift Academy, which stays a separate app; its intro and interview guide were written for Coding Academy.
 
 Game engines (Unity, Unreal Engine, Godot) live in a separate app, GameDev Academy, built on the same design.
 
