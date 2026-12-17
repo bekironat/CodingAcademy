@@ -132,7 +132,7 @@ Spinning wins only when the wait is shorter than the cost of sleeping and waking
 
 ### Discussion question
 
-Poll-based, lazy futures need no allocation per task and no built-in runtime, which makes async usable on microcontrollers (embassy) and in kernels, and lets futures be combined into one state machine without heap allocations. Cancellation is simple: drop the future. The costs: cancellation can happen at any `.await`, which makes "cancellation safety" a design concern; the language ships no runtime, so the ecosystem split into incompatible runtimes (Tokio, async-std, smol), and libraries often tie themselves to one; and concepts like `Pin` and `Send` futures leak into APIs. Eager, runtime-scheduled tasks (JavaScript promises, C# tasks) are simpler to use and have one runtime, but require a GC or allocation per task and can't run without that runtime.
+Poll-based, lazy futures need no allocation per task and no built-in runtime, which makes async usable on microcontrollers (embassy) and in kernels, and lets futures be combined into one state machine without heap allocations. Cancellation is simple: drop the future. The costs: cancellation can happen at any `.await`, which makes "cancellation safety" a design concern; the language ships no runtime, so the ecosystem split into incompatible runtimes (Tokio, smol, embassy), and libraries often tie themselves to one; and concepts like `Pin` and `Send` futures leak into APIs. Eager, runtime-scheduled tasks (JavaScript promises, C# tasks) are simpler to use and have one runtime, but require a GC or allocation per task and can't run without that runtime.
 
 ## lecture-11
 

@@ -514,7 +514,7 @@ flowchart LR
     obj["Box&lt;dyn Shape&gt; (16 bytes)"] --> data["heap: Circle { r }"]
     obj --> vt["vtable for (Circle, Shape)"]
     vt --> d["drop_in_place::&lt;Circle&gt;"]
-    vt --> s["size = 4, align = 4"]
+    vt --> s["size = 8, align = 8"]
     vt --> m["Circle::area"]
 ```
 
@@ -889,7 +889,7 @@ let p = &x as *const i32 as *mut i32;
 unsafe { *p = 6; }   // UB: x is not inside an UnsafeCell
 ```
 
-The compiler may have already used `5`. Miri reports this immediately.
+The compiler may have already used `5`. This case is so obvious that rustc rejects it outright (the deny-by-default `invalid_reference_casting` lint); hide the cast inside a helper function that takes `*const i32` and Miri reports the undefined behaviour instead.
 
 #### Verify it
 

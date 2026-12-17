@@ -436,7 +436,7 @@ Prefer `for` over index arithmetic: it can't go out of bounds and it is just as 
 
 **Goal:** understand the three ownership rules and predict when a value is moved, copied or dropped.
 
-Ownership is how Rust manages memory **without a garbage collector and without manual `free`**. The compiler checks a few rules, and in return there are no leaks of owned values, no double frees and no use-after-free in safe code.
+Ownership is how Rust manages memory **without a garbage collector and without manual `free`**. The compiler checks a few rules, and in return there are no double frees and no use-after-free in safe code, and memory is freed without you asking. (Leaks are still possible, but only deliberately or through `Rc` cycles: see lesson 18.)
 
 #### The three rules
 
@@ -487,7 +487,7 @@ Taking ownership and handing it back would be tedious, which is why lesson 06 in
 
 #### Copy types
 
-Small values that live entirely on the stack implement `Copy`: assignment copies them and the original stays usable.
+Types that own no resources, so that copying their bytes makes a complete copy, can implement `Copy`: assignment copies them and the original stays usable.
 
 ```rust
 let x = 5;
@@ -1071,7 +1071,7 @@ w.dedup();                          // remove consecutive duplicates
 println!("{w:?} len={} cap={}", w.len(), w.capacity());
 ```
 
-A `Vec` stores its elements contiguously on the heap and grows by reallocating (doubling) when full. If you know the size, `Vec::with_capacity(n)` avoids the reallocations.
+A `Vec` stores its elements contiguously on the heap and grows by reallocating to a larger buffer (currently double the size) when full. If you know the size, `Vec::with_capacity(n)` avoids the reallocations.
 
 #### `HashMap<K, V>`
 
@@ -1602,7 +1602,7 @@ cargo add rand
 ```toml
 [dependencies]
 serde = { version = "1", features = ["derive"] }
-rand = "0.9"
+rand = "0.10"
 ```
 
 Cargo resolves versions with semantic versioning (`"1"` means `>=1.0.0, <2.0.0`) and records the exact versions in `Cargo.lock`. Commit `Cargo.lock` for applications. Find crates on **crates.io** and their documentation on **docs.rs**.
@@ -1625,7 +1625,7 @@ fn main() {
 
 1. Create a library crate with a `geometry` module containing a private helper and a public function. Try to call the helper from `main.rs`.
 2. Move the module into its own file.
-3. Add the `rand` crate and print a random number between 1 and 6.
+3. Add the `rand` crate and print a random number between 1 and 6 (`use rand::RngExt;` then `rand::rng().random_range(1..=6)`).
 
 #### Recap
 
@@ -1667,7 +1667,7 @@ mod tests {
     #[test]
     #[should_panic(expected = "divide by zero")]
     fn panics() {
-        let zero = 0;
+        let zero = std::hint::black_box(0);   // hide the 0: rustc rejects a division it can see will panic
         let _ = 1 / zero;
     }
 
@@ -1864,6 +1864,8 @@ The closure must be `'static` (own everything it uses) because the thread may ou
 #### Scoped threads borrow safely
 
 ```rust
+use std::thread;
+
 let numbers = vec![1, 2, 3, 4];
 let (left, right) = numbers.split_at(2);
 let (a, b) = thread::scope(|s| {
@@ -1924,7 +1926,7 @@ println!("{}", *counter.lock().unwrap());    // 8000
 - `Send`: a value can be moved to another thread.
 - `Sync`: a value can be shared (`&T`) between threads.
 
-The compiler implements them automatically for types whose fields are `Send`/`Sync`. `Rc` and `RefCell` are not, so this fails to compile instead of racing:
+The compiler implements them automatically for types whose fields are `Send`/`Sync`. `Rc` is neither, and `RefCell` is `Send` but not `Sync` (it can move to another thread but can't be shared), so this fails to compile instead of racing:
 
 ```rust
 let rc = std::rc::Rc::new(5);

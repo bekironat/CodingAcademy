@@ -31,7 +31,7 @@ A good spoken answer has three parts: the one-sentence definition, *why* C# or .
 
 A **value type** (`struct`, `enum`, the numeric types, `bool`, `char`) holds its data directly; assigning it copies the data. A **reference type** (`class`, `interface`, `delegate`, `string`, arrays, `record class`) is an object on the managed heap; a variable holds a reference to it, and assignment copies the reference so both variables see the same object.
 
-Consequences: value types can't be `null` (unless wrapped in `Nullable<T>`), have no identity, can't inherit, and avoid a heap allocation and GC tracking each. Reference types support inheritance and shared mutable state but cost an allocation and an object header (16 bytes on 64-bit).
+Consequences: value types can't be `null` (unless wrapped in `Nullable<T>`), have no identity, can't inherit, and avoid a heap allocation and GC tracking each. Reference types support inheritance and shared mutable state but cost an allocation and 16 bytes of per-object overhead on 64-bit (the object header plus the type pointer).
 
 </details>
 
@@ -58,12 +58,12 @@ Avoid it with **generics** (`List<int>`, `where T : IComparable<T>`, which are s
 #### What does this print?
 
 ```csharp
-struct Counter { public int Value; public void Increment() => Value++; }
-
 var list = new List<Counter> { new() };
 var c = list[0];
 c.Increment();
 Console.WriteLine(list[0].Value);
+
+struct Counter { public int Value; public void Increment() => Value++; }
 ```
 
 <details>
@@ -524,7 +524,7 @@ Pros: fast startup, low memory, no JIT, single self-contained binary, no need fo
 <details>
 <summary>Answer</summary>
 
-It's a **generational, tracing, compacting** collector. New objects are allocated by bumping a pointer in **gen 0**. A collection traces reachable objects from roots (stack slots, registers, statics, GC handles), and survivors are compacted and promoted to gen 1, then gen 2. Gen 0/1 collections are frequent and cheap because most objects die young; gen 2 collections are full and expensive. Objects ≥ 85 000 bytes go on the **Large Object Heap**, collected with gen 2 and not compacted by default; the **Pinned Object Heap** holds pinned buffers. Modes: **workstation** vs **server** GC (one heap per core, higher throughput), and **background** GC that does most gen-2 work concurrently. .NET 10 enables **DATAS** by default for Server GC, which adapts the number of heaps to the workload.
+It's a **generational, tracing, compacting** collector. New objects are allocated by bumping a pointer in **gen 0**. A collection traces reachable objects from roots (stack slots, registers, statics, GC handles), and survivors are compacted and promoted to gen 1, then gen 2. Gen 0/1 collections are frequent and cheap because most objects die young; gen 2 collections are full and expensive. Objects ≥ 85 000 bytes go on the **Large Object Heap**, collected with gen 2 and not compacted by default; the **Pinned Object Heap** holds pinned buffers. Modes: **workstation** vs **server** GC (one heap per core, higher throughput), and **background** GC that does most gen-2 work concurrently. Since .NET 9, **DATAS** is on by default for Server GC, which adapts the number of heaps to the workload.
 
 </details>
 
@@ -592,7 +592,7 @@ static int SumCsv(ReadOnlySpan<char> s)
 }
 ```
 
-Slicing a `ReadOnlySpan<char>` returns another span over the same characters, and `int.Parse(ReadOnlySpan<char>)` parses directly. Older versions: loop with `IndexOf(',')` and slice. With C# 14, a `string` converts implicitly to `ReadOnlySpan<char>`.
+Slicing a `ReadOnlySpan<char>` returns another span over the same characters, and `int.Parse(ReadOnlySpan<char>)` parses directly. Older versions: loop with `IndexOf(',')` and slice. A `string` has always converted implicitly to `ReadOnlySpan<char>`; C# 14 makes span conversions first-class, so they also work for extension method receivers, generic type inference, and array-to-span calls.
 
 </details>
 
@@ -719,7 +719,7 @@ Fix with `Interlocked.Increment(ref count)` (an atomic hardware instruction), a 
 <details>
 <summary>Answer</summary>
 
-It makes reads have acquire semantics and writes have release semantics, and stops the compiler/JIT from caching the field in a register or reordering accesses across it. It's enough for a simple flag set by one thread and polled by another. It does **not** make compound operations atomic (`volatile int x; x++` is still a race). Prefer `Volatile.Read`/`Write`, `Interlocked`, or higher-level primitives (`CancellationToken`, `ManualResetEventSlim`).
+It makes reads have acquire semantics and writes have release semantics: later accesses can't move before a volatile read, and earlier accesses can't move after a volatile write. It's not a full fence (a volatile write followed by a volatile read can still be reordered), and it stops the compiler/JIT from caching the field in a register. It's enough for a simple flag set by one thread and polled by another. It does **not** make compound operations atomic (`volatile int x; x++` is still a race). Prefer `Volatile.Read`/`Write`, `Interlocked`, or higher-level primitives (`CancellationToken`, `ManualResetEventSlim`).
 
 </details>
 

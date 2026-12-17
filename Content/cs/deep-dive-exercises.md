@@ -228,7 +228,7 @@ In standard CPython (with the global interpreter lock), a pure-Python CPU-bound 
 - [x] About 4 s
 - [ ] About 16 s
 
-The GIL lets only one thread run Python bytecode at a time, so the four calls effectively run one after another. A `ProcessPoolExecutor` (or a free-threaded build) would take about 1 s.
+The GIL lets only one thread run Python bytecode at a time, so the four calls effectively run one after another. A `ProcessPoolExecutor` (or a free-threaded build such as `python3.14t`) would take about 1 s.
 
 ## lecture-09
 

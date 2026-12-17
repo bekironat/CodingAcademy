@@ -207,7 +207,9 @@ int i = 42;
 long l = i;                 // implicit: widening can't lose information
 double d = i;               // implicit
 int back = (int)3.99;       // explicit cast: truncates to 3
-byte small = (byte)300;     // wraps to 44 in the default unchecked context
+int wide = 300;
+byte small = (byte)wide;    // wraps to 44 in the default unchecked context
+                            // ((byte)300 with a constant is a compile error, CS0221)
 
 int parsed = int.Parse("123");               // throws FormatException on bad input
 if (int.TryParse("12x", out int value))      // the safe way: returns false instead
@@ -284,14 +286,14 @@ var when = new DateTime(2026, 12, 8);
 
 Console.WriteLine($"{name} paid {price:C2} on {when:yyyy-MM-dd}");
 Console.WriteLine($"|{name,10}|{name,-10}|");    // right- and left-aligned in 10 characters
-Console.WriteLine($"{0.256:P1}");                // 25.6 %
+Console.WriteLine($"{0.256:P1}");                // 25.6% (en-US)
 Console.WriteLine($"{255:X4}");                  // 00FF
 Console.WriteLine($"{Math.PI:F3}");              // 3.142
 Console.WriteLine($"{{braces}} {name}");         // {braces} Ada
 var json = $$"""{"name": "{{name}}"}""";        // $$ means interpolation uses {{ }}
 ```
 
-Formats such as `C2` and `yyyy-MM-dd` follow the current culture. For files and protocols, format with the invariant culture: `price.ToString(CultureInfo.InvariantCulture)`.
+Formats such as `C2`, `P1` and dates follow the current culture; the outputs shown in this course are for en-US (in tr-TR, `P1` prints `%25,6` and `C2` prints `₺1.234,50`). For files and protocols, format with the invariant culture: `price.ToString(CultureInfo.InvariantCulture)`.
 
 #### Common operations
 
@@ -422,15 +424,19 @@ Console.WriteLine(Greet("Ada"));               // Hello, Ada!
 Console.WriteLine(Greet(greeting: "Hi", name: "Bob"));   // named arguments, any order
 ```
 
-In a top-level program, methods declared after the statements are **local functions** of the hidden `Main`. In a class they are **methods** (lesson 05). `static` means the method doesn't use any instance state.
+In a top-level program, methods declared after the statements are **local functions** of the hidden `Main`. In a class they are **methods** (lesson 05). On a local function, `static` means it can't capture variables or `this` from the enclosing method.
 
 **Overloading**: several methods can share a name if their parameter lists differ. The compiler picks the best match at compile time.
 
 ```csharp
-static string Describe(int x) => $"int {x}";
-static string Describe(double x) => $"double {x}";
-Console.WriteLine(Describe(1));      // int 1
-Console.WriteLine(Describe(1.0));    // double 1
+Console.WriteLine(Describer.Describe(1));      // int 1
+Console.WriteLine(Describer.Describe(1.0));    // double 1
+
+static class Describer      // overloads need a class: local functions can't be overloaded
+{
+    public static string Describe(int x) => $"int {x}";
+    public static string Describe(double x) => $"double {x}";
+}
 ```
 
 #### `ref`, `out` and `in` parameters
@@ -482,6 +488,10 @@ Console.WriteLine($"{min}..{max}");   // 1..5
 #### A first class
 
 ```csharp
+var account = new BankAccount("Ada", 100);
+account.Deposit(50);
+Console.WriteLine(account);           // Ada: $150.00
+
 public class BankAccount
 {
     private decimal _balance;                       // field: state, private by convention
@@ -505,10 +515,6 @@ public class BankAccount
 
     public override string ToString() => $"{Owner}: {Balance:C}";
 }
-
-var account = new BankAccount("Ada", 100);
-account.Deposit(50);
-Console.WriteLine(account);           // Ada: $150.00
 ```
 
 Classes are **reference types**: `new` allocates an object on the managed heap and the variable holds a reference to it. Two variables can refer to the same object; the garbage collector frees it once nothing refers to it.
@@ -531,6 +537,10 @@ Keep fields private and expose properties. That way you can add validation or ch
 A property looks like a field to callers but is a pair of methods (`get` and `set`):
 
 ```csharp
+var p = new Player { Id = "p1", Name = "Ada", Health = 150 };   // object initializer
+Console.WriteLine(p.Health);    // 100
+// p.Id = "p2";                  // error CS8852: init-only
+
 public class Player
 {
     public string Name { get; set; } = "";                 // auto-property
@@ -544,10 +554,6 @@ public class Player
         set => field = Math.Clamp(value, 0, 100);          // C# 14: `field` is the backing field
     }
 }
-
-var p = new Player { Id = "p1", Name = "Ada", Health = 150 };   // object initializer
-Console.WriteLine(p.Health);    // 100
-// p.Id = "p2";                  // error CS8852: init-only
 ```
 
 `init` and `required` give you objects that are set once at creation and immutable afterwards, without long constructors. The `field` keyword (C# 14) lets you add logic to one accessor without declaring a backing field yourself.
@@ -600,9 +606,6 @@ public class Counter
 #### Value types and reference types
 
 ```csharp
-struct PointS { public int X; public int Y; }
-class PointC { public int X; public int Y; }
-
 var a = new PointS { X = 1 };
 var b = a;          // copies the whole struct
 b.X = 99;
@@ -612,6 +615,9 @@ var c = new PointC { X = 1 };
 var d = c;          // copies the reference: both point to one object
 d.X = 99;
 Console.WriteLine(c.X);   // 99
+
+struct PointS { public int X; public int Y; }
+class PointC { public int X; public int Y; }
 ```
 
 | | Value types (`struct`, `enum`, numbers, `bool`) | Reference types (`class`, `string`, arrays, delegates) |
@@ -644,8 +650,6 @@ Make structs **small** (a few fields), **immutable** (`readonly struct`) and use
 A **record** is a type whose equality is based on its values, with a concise syntax:
 
 ```csharp
-public record Person(string Name, int Age);       // a class with value equality
-
 var p1 = new Person("Ada", 36);
 var p2 = new Person("Ada", 36);
 Console.WriteLine(p1 == p2);          // True: compares Name and Age
@@ -653,6 +657,8 @@ Console.WriteLine(p1);                // Person { Name = Ada, Age = 36 }
 
 var older = p1 with { Age = 37 };     // non-destructive mutation: a copy with changes
 var (name, age) = older;              // deconstruction
+
+public record Person(string Name, int Age);       // a class with value equality
 ```
 
 The positional syntax generates `init`-only properties, a constructor, `Equals`/`GetHashCode`, `ToString`, `Deconstruct` and copy support for `with`. You can add members like in any class.
@@ -667,15 +673,15 @@ The positional syntax generates `init`-only properties, a constructor, `Equals`/
 #### Enums
 
 ```csharp
-enum Direction { North, East, South, West }         // backed by int: 0, 1, 2, 3
-
-[Flags]
-enum Permissions { None = 0, Read = 1, Write = 2, Execute = 4 }
-
 var p = Permissions.Read | Permissions.Write;
 Console.WriteLine(p.HasFlag(Permissions.Write));   // True
 Console.WriteLine(p);                              // Read, Write
 Enum.TryParse<Direction>("South", out var dir);
+
+enum Direction { North, East, South, West }         // backed by int: 0, 1, 2, 3
+
+[Flags]
+enum Permissions { None = 0, Read = 1, Write = 2, Execute = 4 }
 ```
 
 An enum is a named integer. Any integer can be cast to it, including values that aren't declared, so validate input with `Enum.IsDefined`.
@@ -714,6 +720,10 @@ It's correct, just not free. Generics (lesson 10) avoid boxing, which is why `Li
 #### Inheritance
 
 ```csharp
+Shape[] shapes = [new Circle(1), new Square(2)];
+foreach (var s in shapes)
+    Console.WriteLine(s.Describe());     // the override for the runtime type runs
+
 public abstract class Shape
 {
     public abstract double Area { get; }                 // must be overridden
@@ -731,10 +741,6 @@ public sealed class Square(double side) : Shape           // sealed: no further 
     public override double Area => side * side;
     public override string Describe() => "A square! " + base.Describe();
 }
-
-Shape[] shapes = [new Circle(1), new Square(2)];
-foreach (var s in shapes)
-    Console.WriteLine(s.Describe());     // the override for the runtime type runs
 ```
 
 - A class has **one** base class. Every type ultimately derives from `object`.
@@ -747,6 +753,10 @@ foreach (var s in shapes)
 An interface is a contract: a set of members a type promises to provide.
 
 ```csharp
+IDamageable target = new Crate();
+target.TakeDamage(15);
+Console.WriteLine(target.IsDead);        // True
+
 public interface IDamageable
 {
     int Health { get; }
@@ -759,10 +769,6 @@ public class Crate : IDamageable
     public int Health { get; private set; } = 10;
     public void TakeDamage(int amount) => Health -= amount;
 }
-
-IDamageable target = new Crate();
-target.TakeDamage(15);
-Console.WriteLine(target.IsDead);        // True
 ```
 
 A class can implement **many** interfaces. Prefer interfaces for abilities ("can be damaged", "can be saved") and use base classes only to share real implementation between closely related types.
@@ -800,7 +806,7 @@ public class Enemy(IMovement movement, IWeapon weapon)
 }
 ```
 
-This is the same idea game engines use with components (see the Unity track).
+This is the same idea game engines use with components.
 
 #### Try it
 
@@ -1054,15 +1060,15 @@ names.RemoveAll(n => n.StartsWith('A'));     // do this instead
 Without generics, a reusable container would store `object`, losing type safety and boxing every value type. Generics let you write the code once with a **type parameter** that callers fill in:
 
 ```csharp
+var number = new Box<int>(21);
+var text = number.Map(n => $"Answer: {n * 2}");   // Box<string>
+Console.WriteLine(text.Value);
+
 public class Box<T>(T value)
 {
     public T Value { get; } = value;
     public Box<TResult> Map<TResult>(Func<T, TResult> f) => new(f(Value));
 }
-
-var number = new Box<int>(21);
-var text = number.Map(n => $"Answer: {n * 2}");   // Box<string>
-Console.WriteLine(text.Value);
 ```
 
 .NET generics are **reified**: `List<int>` and `List<string>` are distinct types at runtime, `typeof(T)` works, and for value types the JIT compiles specialised code, so `List<int>` stores real `int`s with no boxing.
@@ -1207,6 +1213,12 @@ Copy the loop variable into a local inside a `for` body if each lambda needs its
 An **event** lets an object notify subscribers without knowing who they are:
 
 ```csharp
+var health = new Health();
+health.Changed += v => Console.WriteLine($"Health: {v}");
+health.Died += (sender, e) => Console.WriteLine("Game over");
+health.Damage(60);
+health.Damage(60);
+
 public class Health
 {
     public event Action<int>? Changed;          // subscribers get the new value
@@ -1220,12 +1232,6 @@ public class Health
         if (_value == 0) Died?.Invoke(this, EventArgs.Empty);
     }
 }
-
-var health = new Health();
-health.Changed += v => Console.WriteLine($"Health: {v}");
-health.Died += (sender, e) => Console.WriteLine("Game over");
-health.Damage(60);
-health.Damage(60);
 ```
 
 The `event` keyword restricts outsiders to `+=` and `-=`: only the owning class can raise the event or clear it.
@@ -1257,8 +1263,6 @@ The `event` keyword restricts outsiders to `+=` and `-=`: only the owning class 
 LINQ (Language Integrated Query) is a set of extension methods on `IEnumerable<T>` in `System.Linq`:
 
 ```csharp
-record Employee(string Name, string Team, decimal Salary, int Age);
-
 List<Employee> staff =
 [
     new("Ada", "Core", 120_000, 36),
@@ -1280,6 +1284,8 @@ var byTeam = staff
 
 foreach (var t in byTeam)
     Console.WriteLine($"{t.Team}: {t.Count} people, average {t.Average:C0}");
+
+record Employee(string Name, string Team, decimal Salary, int Age);
 ```
 
 | Category | Operators |
@@ -1400,10 +1406,6 @@ string Classify(object value) => value switch
 #### Switch expressions over records
 
 ```csharp
-public abstract record Shape;
-public record Circle(double R) : Shape;
-public record Rect(double W, double H) : Shape;
-
 static double Area(Shape s) => s switch
 {
     Circle(var r)              => Math.PI * r * r,
@@ -1411,21 +1413,25 @@ static double Area(Shape s) => s switch
     Rect { W: var w, H: var h }    => w * h,
     _ => throw new ArgumentException($"unknown shape {s}"),
 };
+
+public abstract record Shape;
+public record Circle(double R) : Shape;
+public record Rect(double W, double H) : Shape;
 ```
 
 The compiler warns when a switch expression doesn't handle every input (CS8509). For an open hierarchy it can't know every subclass, so you need the `_` arm. In C# 15, marking the base `closed` (or declaring a `union`) lets the compiler check exhaustiveness without one:
 
 ```csharp
 // C# 15
-public record class Cat(string Name);
-public record class Dog(string Name);
-public union Pet(Cat, Dog);
-
 static string Sound(Pet pet) => pet switch
 {
     Cat => "meow",
     Dog => "woof",          // no `_` needed: the union has exactly these cases
 };
+
+public record class Cat(string Name);
+public record class Dog(string Name);
+public union Pet(Cat, Dog);
 ```
 
 #### Tuples and lists
@@ -1737,8 +1743,6 @@ await writer.WriteLineAsync("compressed text");
 ```csharp
 using System.Text.Json;
 
-public record Settings(string Theme, int Volume, List<string> RecentFiles);
-
 var settings = new Settings("dark", 80, ["a.txt", "b.txt"]);
 
 var options = new JsonSerializerOptions
@@ -1752,13 +1756,18 @@ Console.WriteLine(json);
 // {
 //   "theme": "dark",
 //   "volume": 80,
-//   "recentFiles": [ "a.txt", "b.txt" ]
+//   "recentFiles": [
+//     "a.txt",
+//     "b.txt"
+//   ]
 // }
 
 Settings? loaded = JsonSerializer.Deserialize<Settings>(json, options);
 
 await using var stream = File.OpenRead("settings.json");          // straight from a stream
 var fromFile = await JsonSerializer.DeserializeAsync<Settings>(stream, options);
+
+public record Settings(string Theme, int Volume, List<string> RecentFiles);
 ```
 
 - Attributes customise the mapping: `[JsonPropertyName("vol")]`, `[JsonIgnore]`, `[JsonRequired]`.
@@ -1932,14 +1941,14 @@ Return `Task`, never `async void`, so the framework waits for the test and sees 
 Code that creates its own dependencies (`new SqlConnection(...)`, `DateTime.Now`, `File.ReadAllText`) is hard to test. Pass them in instead, as interfaces:
 
 ```csharp
+// In a test, with Microsoft.Extensions.TimeProvider.Testing:
+var clock = new FakeTimeProvider(new DateTimeOffset(2026, 1, 1, 9, 0, 0, TimeSpan.Zero));
+Assert.Equal("Good morning", new Greeter(clock).Greet());
+
 public class Greeter(TimeProvider clock)
 {
     public string Greet() => clock.GetLocalNow().Hour < 12 ? "Good morning" : "Good afternoon";
 }
-
-// In a test, with Microsoft.Extensions.TimeProvider.Testing:
-var clock = new FakeTimeProvider(new DateTimeOffset(2026, 1, 1, 9, 0, 0, TimeSpan.Zero));
-Assert.Equal("Good morning", new Greeter(clock).Greet());
 ```
 
 For your own interfaces, a mocking library such as **NSubstitute** or **Moq** creates fake implementations:
@@ -1979,6 +1988,13 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 
+var builder = Host.CreateApplicationBuilder(args);
+builder.Services.AddSingleton<IWeatherService, FakeWeatherService>();
+builder.Services.AddTransient<Reporter>();
+using var host = builder.Build();
+
+await host.Services.GetRequiredService<Reporter>().RunAsync();
+
 public interface IWeatherService { Task<string> ForecastAsync(string city); }
 
 public class FakeWeatherService : IWeatherService
@@ -1994,13 +2010,6 @@ public class Reporter(IWeatherService weather, ILogger<Reporter> logger)
         Console.WriteLine(await weather.ForecastAsync("Oslo"));
     }
 }
-
-var builder = Host.CreateApplicationBuilder(args);
-builder.Services.AddSingleton<IWeatherService, FakeWeatherService>();
-builder.Services.AddTransient<Reporter>();
-using var host = builder.Build();
-
-await host.Services.GetRequiredService<Reporter>().RunAsync();
 ```
 
 The `Microsoft.Extensions.Hosting` package provides the host; ASP.NET Core projects include it already.
@@ -2057,7 +2066,7 @@ Use **message templates** with named placeholders, not string interpolation. The
 
 1. Build the weather example, then swap `FakeWeatherService` for a second implementation by changing one line.
 2. Add `WeatherOptions` and override `Units` with an environment variable.
-3. Register a scoped service, inject it into a singleton, and read the error the container gives in development.
+3. Register a scoped service, inject it into a singleton, and read the error the container gives in development (set `DOTNET_ENVIRONMENT=Development`; scope validation is only on there).
 
 #### Recap
 
@@ -2135,7 +2144,7 @@ public class TodoStore
     public bool Remove(int id) => _items.TryRemove(id, out _);
 }
 
-public partial class Program;   // lets the test project reference the entry point
+public partial class Program;   // lets tests reference the entry point; optional since .NET 10, where the web SDK generates a public Program
 ```
 
 What this uses from the course:
@@ -2146,18 +2155,22 @@ What this uses from the course:
 - **Thread safety**: requests run concurrently, so the store uses `ConcurrentDictionary` and `Interlocked.Increment`.
 - JSON serialisation (lesson 16) happens automatically for parameters and results.
 
-Try it with `curl`:
+Run it with `dotnet run`, then try it with `curl`, using the port from the `Now listening on` line it prints:
 
 ```bash
-curl -X POST localhost:5000/todos -H "Content-Type: application/json" -d '{"title":"Learn C#"}'
-curl localhost:5000/todos
-curl -X PUT localhost:5000/todos/1/done
+curl -X POST http://localhost:<port>/todos -H "Content-Type: application/json" -d '{"title":"Learn C#"}'
+curl http://localhost:<port>/todos
+curl -X PUT http://localhost:<port>/todos/1/done
 ```
 
 #### Integration tests
 
 ```csharp
 // TodoApi.Tests, referencing TodoApi and Microsoft.AspNetCore.Mvc.Testing
+using System.Net;
+using System.Net.Http.Json;
+using Microsoft.AspNetCore.Mvc.Testing;
+
 public class TodoApiTests(WebApplicationFactory<Program> factory)
     : IClassFixture<WebApplicationFactory<Program>>
 {
@@ -2188,7 +2201,7 @@ public class TodoApiTests(WebApplicationFactory<Program> factory)
 #### Where to go next
 
 - **Persistence**: replace `TodoStore` with Entity Framework Core and SQLite (`dotnet add package Microsoft.EntityFrameworkCore.Sqlite`).
-- **Games**: the Unity track applies this C# to game development.
+- **Games**: the separate GameDev Academy app applies this C# to Unity and Godot.
 - **Desktop and mobile**: .NET MAUI or Avalonia.
 - **Under the hood**: the **Deep Dive** track explains the CLR, the garbage collector, async state machines and `Span<T>`.
 

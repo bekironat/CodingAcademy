@@ -45,7 +45,7 @@ Top-level program: statements in `Program.cs` become `Main`; `args` holds the ar
 | Conversion | Example |
 |---|---|
 | Implicit widening | `long l = i; double d = i;` |
-| Explicit cast | `(int)3.9 // → 3`, `(byte)300 // → 44` |
+| Explicit cast | `(int)3.9 // → 3`, `(byte)wide // 300 → 44` (a constant `(byte)300` is error CS0221) |
 | Parse | `int.Parse("1")`, `int.TryParse(s, out var n)`, `double.Parse(s, CultureInfo.InvariantCulture)` |
 | Convert | `Convert.ToInt32(obj)`, `Convert.ToBase64String(bytes)` |
 | Overflow check | `checked(a + b)`, `<CheckForOverflowUnderflow>true</...>` |
@@ -339,7 +339,7 @@ public union Pet(Cat, Dog);         // C# 15: union type; switch over it is exha
 ```csharp
 try { Risky(); }
 catch (FileNotFoundException ex) { }
-catch (IOException ex) when (ex.HResult == 32) { }   // filter: no unwinding if false
+catch (IOException ex) when ((ex.HResult & 0xFFFF) == 32) { }   // filter: no unwinding if false (32 = sharing violation, Windows)
 catch (Exception ex) { logger.LogError(ex, "Failed"); throw; }   // rethrow, keep stack
 finally { Cleanup(); }
 
@@ -347,7 +347,7 @@ throw new InvalidOperationException("message", inner);
 var v = x ?? throw new ArgumentNullException(nameof(x));   // throw expression
 
 using var file = File.OpenRead(path);          // Dispose at end of scope
-await using var conn = new DbConnection();      // DisposeAsync
+await using var conn = new SqlConnection(connectionString);   // DisposeAsync
 ```
 
 | Exception | Throw when |
@@ -355,7 +355,9 @@ await using var conn = new DbConnection();      // DisposeAsync
 | `ArgumentException` / `ArgumentNullException` / `ArgumentOutOfRangeException` | an argument is invalid |
 | `InvalidOperationException` | the object's state doesn't allow the call |
 | `NotSupportedException` | the operation is never supported by this type |
-| `KeyNotFoundException`, `IndexOutOfRangeException` | thrown by collections |
+| `IndexOutOfRangeException` | thrown by arrays and spans for a bad index |
+| `ArgumentOutOfRangeException` | thrown by `List<T>` for a bad index |
+| `KeyNotFoundException` | thrown by a dictionary indexer for a missing key |
 | `OperationCanceledException` | a `CancellationToken` was cancelled |
 | `ObjectDisposedException` | used after `Dispose` |
 
@@ -456,7 +458,7 @@ List<string> names = [with(capacity: 100), .. others];   // C# 15: collection ex
 | `FrozenDictionary<K,V>` | O(1), faster | n/a | build once, read many |
 | `ConcurrentDictionary<K,V>` | O(1) | O(1) | thread-safe |
 
-Interfaces: `IEnumerable<T>` ⊂ `IReadOnlyCollection<T>` ⊂ `IReadOnlyList<T>`; `ICollection<T>` ⊂ `IList<T>`; `IDictionary<K,V>`, `IReadOnlyDictionary<K,V>`, `ISet<T>`.
+Interfaces: `IReadOnlyList<T> : IReadOnlyCollection<T> : IEnumerable<T>`; `IList<T> : ICollection<T> : IEnumerable<T>`; `IDictionary<K,V>`, `IReadOnlyDictionary<K,V>`, `ISet<T>`.
 
 ### 18. LINQ
 

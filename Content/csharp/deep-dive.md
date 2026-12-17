@@ -469,7 +469,7 @@ Roslyn emits straightforward IL: it constant-folds and removes some dead code, b
 
 **Dynamic PGO** (on by default since .NET 8): if a `callvirt IShape.Area` site sees `Circle` 95% of the time, tier 1 emits `if (obj.GetType() == typeof(Circle)) { inlined Circle.Area } else { virtual call }`.
 
-**Devirtualisation and inlining.** Calls on `sealed` types, structs, or where the exact type is known are direct and can be inlined. Small methods (under ~16 bytes of IL by default; more with `AggressiveInlining`) are inlined. Methods with `try/catch` or that are large aren't.
+**Devirtualisation and inlining.** Calls on `sealed` types, structs, or where the exact type is known are direct and can be inlined. Small methods (under ~16 bytes of IL by default; more with `AggressiveInlining`) are inlined. Large methods and methods with `try/catch` aren't; since .NET 10 some methods with `try/finally` can be.
 
 #### C# example
 
@@ -594,7 +594,7 @@ using System.Diagnostics;
 PrintCounts("start");
 
 var survivors = new List<byte[]>();
-for (int i = 0; i < 200_000; i++)
+for (int i = 0; i < 2_000_000; i++)
 {
     var temp = new byte[100];                  // dies young: cheap gen 0 garbage
     if (i % 1000 == 0) survivors.Add(new byte[100]);   // survives: promoted
@@ -619,8 +619,8 @@ static void PrintCounts(string label) =>
 
 #### Walk through
 
-- The first loop allocates about 20 MB of 100-byte arrays; almost all die immediately, causing a number of gen 0 collections and very few gen 1 or gen 2.
-- The 200 kept arrays survive and are promoted; `GC.GetGeneration` likely reports 1 or 2 by the end.
+- The first loop allocates about 250 MB of 100-byte arrays (with object headers); almost all die immediately, causing a number of gen 0 collections and very few gen 1 or gen 2. The exact counts depend on the machine, the GC mode and the .NET version.
+- The 2,000 kept arrays survive and are promoted; `GC.GetGeneration` likely reports 1 or 2 by the end.
 - `new byte[100_000]` goes straight to the LOH. LOH allocations count against the gen 2 budget, so this loop tends to trigger **gen 2** collections: the expensive kind, from just 20 MB of temporary buffers.
 - `GC.GetGCMemoryInfo()` reports heap size and the percentage of time spent paused, which is the number that matters for latency.
 
@@ -798,7 +798,7 @@ Finalizers are a costly safety net run on a separate thread in unspecified order
 
 #### Why this matters
 
-Lambdas look free, but a capturing lambda allocates a closure object and a delegate each time it's created, and captured variables live on the heap. In UI code that's irrelevant; in a game's `Update` loop or a server's hot path it's garbage every frame or request. Seeing the lowered code makes the costs obvious.
+Lambdas look free, but a capturing lambda allocates a closure object and a delegate each time it's created, and captured variables live on the heap. In UI code that's irrelevant; in a game's `Update` loop or a server's hot path it's garbage every frame or request. Seeing the lowered code makes the costs obvious. (Since .NET 10 the JIT can stack-allocate a delegate that doesn't escape the method, but the display class holding captured variables is still a heap allocation.)
 
 #### Key definitions
 
@@ -870,7 +870,7 @@ Func<int, int> square = C.Cache ??= C.Instance.Lambda;   // allocated once per p
 
 - `threshold` stops being a stack local: both the outer code and the lambda use `closure.threshold`, which is why the lambda sees the update to 20.
 - `MakeSquare` returns the same cached delegate every time, so `ReferenceEquals` is true.
-- `MakeAdder(1)` must create a display class holding `n` and a new delegate on every call: two allocations per call, never cached, because the captured value could differ.
+- `MakeAdder(1)` must create a display class holding `n` and a new delegate on every call: two allocations per call, never cached, because the captured value could differ. Since .NET 10 the JIT may stack-allocate the delegate when it doesn't escape, but here it's returned, so both stay on the heap.
 - Delegates whose target is an instance method (closures) are invoked slightly faster than delegates to static methods, which is why the compiler uses an instance method on `<>c` even for non-capturing lambdas.
 
 #### Pitfall
@@ -1396,7 +1396,7 @@ Before spans, high-performance .NET code meant `unsafe` pointers or many `Substr
 #### Key definitions
 
 - **`Span<T>`**: a `ref struct` with a `ref T` field (the start) and an `int` length, viewing contiguous memory of any origin.
-- **`ReadOnlySpan<T>`**: the same, without write access; `string` converts to `ReadOnlySpan<char>` (implicitly in C# 14).
+- **`ReadOnlySpan<T>`**: the same, without write access; `string` converts implicitly to `ReadOnlySpan<char>` (C# 14 also lets span conversions apply to extension receivers and type inference).
 - **`Memory<T>`**: a regular struct (object + index + length) that can live on the heap and be converted to a `Span<T>` when needed.
 - **`stackalloc`**: allocates a buffer on the stack, freed when the method returns.
 - **`ArrayPool<T>`**: a shared pool of arrays to rent and return instead of allocating.
@@ -1480,7 +1480,7 @@ static string FormatPoint(double x, double y) =>
 Span<byte> buffer = stackalloc byte[length];   // length comes from user input
 ```
 
-`stackalloc` with an unbounded size can overflow the stack (typically 1 MB on the main thread, less on others), which crashes the process immediately and can't be caught. Use a constant upper bound and fall back to the pool:
+`stackalloc` with an unbounded size can overflow the stack (about 1 MB per thread on Windows; it varies by OS and thread, for example 8 MB for the main thread on Linux and macOS), which crashes the process immediately and can't be caught. Use a constant upper bound and fall back to the pool:
 
 ```csharp
 byte[]? rented = null;

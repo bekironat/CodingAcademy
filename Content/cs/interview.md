@@ -64,9 +64,9 @@ The trap is to multiply "log n outer iterations" by "up to n inner iterations" a
 
 Amortized complexity is the average cost per operation over a **worst-case sequence** of operations, as opposed to the worst case of a single operation. It's not about random inputs: it's a guarantee for any sequence.
 
-The standard example is appending to a dynamic array (Python `list`, Rust `Vec`, C# `List<T>`). Most appends write into spare capacity in O(1). When the array is full, it allocates double the capacity and copies all n elements: O(n). Because capacity doubles, those copies happen at sizes 1, 2, 4, …, n, and their total is under 2n. Spread over n appends, that's O(1) amortized per append.
+The standard example is appending to a dynamic array (Python `list`, Rust `Vec`, C# `List<T>`). Most appends write into spare capacity in O(1). When the array is full, it allocates a larger block and copies all n elements: O(n). With doubling (Rust's `Vec`, C#'s `List<T>`), those copies happen at sizes 1, 2, 4, …, n, and their total is under 2n. Spread over n appends, that's O(1) amortized per append. Any constant growth factor works the same way; CPython's `list` grows by about an eighth each time, which wastes less memory but copies a little more in total.
 
-If the array grew by a constant (say 10 slots) instead of doubling, the copies would total O(n²) and appends would be O(n) amortized. Hash table resizing works the same way.
+If the array grew by a constant number of slots (say 10) instead of a constant factor, the copies would total O(n²) and appends would be O(n) amortized. Hash table resizing works the same way.
 
 </details>
 
@@ -123,9 +123,9 @@ O(n) time and O(n) space. Storing after the lookup prevents using the same eleme
 <details>
 <summary>Answer</summary>
 
-In Python, Java, C#, JavaScript and Swift (in the general case), strings are **immutable** or value types, so `s += piece` may create a new string and copy everything so far. Over n appends of similar size, the copying totals 1 + 2 + … + n = O(n²) characters.
+In Python, Java, C# and JavaScript, strings are **immutable**, so `s += piece` may create a new string and copy everything so far. Over n appends of similar size, the copying totals 1 + 2 + … + n = O(n²) characters.
 
-Instead, collect pieces and join once (`"".join(parts)` in Python), or use a mutable builder: `StringBuilder` in C# and Java, `String::push_str` in Rust (a growable buffer with amortized O(1) appends). CPython sometimes optimises `+=` in place when there's only one reference, but relying on that is fragile, and an interviewer wants to hear that you know the general cost.
+Instead, collect pieces and join once (`"".join(parts)` in Python), or use a mutable builder: `StringBuilder` in C# and Java, `String::push_str` in Rust (a growable buffer with amortized O(1) appends). Swift's `String` is already a mutable value type: `s += piece` on a uniquely held `var` appends in place, amortized O(1), so the problem only appears when the string's storage is shared and must be copied first. CPython sometimes optimises `+=` in place when there's only one reference, but relying on that is fragile, and an interviewer wants to hear that you know the general cost.
 
 </details>
 
@@ -1705,7 +1705,7 @@ Across many servers, keep the counters in a shared store such as Redis and updat
 
 - Gayle Laakmann McDowell, *Cracking the Coding Interview*, 6th edition (CareerCup, 2015), and *Beyond Cracking the Coding Interview* (2025).
 - Alex Xu, *System Design Interview*, volumes 1 and 2 (ByteByteGo, 2020 and 2022).
-- Martin Kleppmann, *Designing Data-Intensive Applications* (O'Reilly, 2017).
+- Martin Kleppmann and Chris Riccomini, *Designing Data-Intensive Applications*, 2nd edition (O'Reilly, 2026).
 - Remzi and Andrea Arpaci-Dusseau, *Operating Systems: Three Easy Pieces*, ostep.org.
 - Maurice Herlihy and Nir Shavit, *The Art of Multiprocessor Programming*, 2nd edition (Morgan Kaufmann, 2020).
 - Jeff Dean, "Latency numbers every programmer should know" (widely reproduced; figures approximate).

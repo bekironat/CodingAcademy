@@ -164,7 +164,7 @@ var names: [String] = []     // an empty array needs its type spelled out
 
 | Type | Example | Notes |
 |---|---|---|
-| `Int` | `42`, `1_000_000`, `0xFF`, `0b1010` | 64 bits on all current platforms; also `Int8`…`Int64`, `UInt`… |
+| `Int` | `42`, `1_000_000`, `0xFF`, `0b1010` | Pointer-sized: 64 bits on Mac, iPhone and 64-bit Linux, 32 bits on Apple Watch and 32-bit WebAssembly; also `Int8`…`Int64`, `UInt`… |
 | `Double` | `3.14`, `1e-3` | 64-bit floating point; `Float` is 32-bit |
 | `Bool` | `true`, `false` | |
 | `String` | `"text"` | Unicode text, a value type (lesson 06) |
@@ -712,9 +712,12 @@ next()      // 2
 A closure passed to a function is **non-escaping** by default: it must be called before the function returns. If the function stores it or calls it later, mark the parameter `@escaping`:
 
 ```swift
-var handlers: [() -> Void] = []
-func onEvent(_ handler: @escaping () -> Void) {
-    handlers.append(handler)
+final class EventCenter {
+    private var handlers: [() -> Void] = []
+    func onEvent(_ handler: @escaping () -> Void) {
+        handlers.append(handler)          // stored: it runs after onEvent returns
+    }
+    func fire() { for handler in handlers { handler() } }
 }
 ```
 
@@ -1328,7 +1331,7 @@ largest([3, 9, 2])            // 9
 largest(["pear", "apple"])    // "pear"
 ```
 
-`T` is a type parameter; `T: Comparable` is a **constraint** that lets the body use `>`. The compiler checks the generic code once and can specialize it for each concrete type, so generics cost nothing at run time in optimized builds.
+`T` is a type parameter; `T: Comparable` is a **constraint** that lets the body use `>`. The compiler checks the generic code once and can specialize it for each concrete type, so in optimized builds generics usually cost nothing at run time. Specialization isn't guaranteed: across module boundaries it needs `@inlinable` or cross-module optimization, and unspecialized code passes type information at run time.
 
 #### Generic types
 
@@ -1436,7 +1439,7 @@ final class Apartment {
 }
 ```
 
-A `weak` reference doesn't add to the count and becomes `nil` automatically when the object is freed, so it must be an optional `var`. An `unowned` reference also doesn't add to the count but is non-optional; using it after the object is freed crashes. Use `unowned` only when the other object is guaranteed to outlive the reference.
+A `weak` reference doesn't add to the count and becomes `nil` automatically when the object is freed, so it must be optional. It is usually a `var`; since Swift 6.3 it can also be a `weak let` that is never reassigned. An `unowned` reference also doesn't add to the count but is non-optional; using it after the object is freed crashes. Use `unowned` only when the other object is guaranteed to outlive the reference.
 
 #### Closures and `self`
 
@@ -1643,7 +1646,7 @@ final class ScoreViewModel {
 }
 ```
 
-In app targets created by Xcode 26 and later, code is main-actor isolated by default ("approachable concurrency"), so most of your app code is already on the main actor and you opt *out* for background work with `@concurrent` or `nonisolated`.
+App targets created by Xcode 26 and later turn on two build settings. **Default Actor Isolation = MainActor** makes code main-actor isolated by default, so most of your app code is already on the main actor. **Approachable Concurrency** turns on related upcoming features, such as async functions staying on the caller's actor. You opt *out* for background work with `@concurrent` or `nonisolated`.
 
 #### Try it
 

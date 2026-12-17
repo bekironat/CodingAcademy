@@ -27,12 +27,12 @@ Explicit layout places each field at the offset you give, which is how C unions 
 ### Predict the output
 
 ```csharp
-class Box<T> { public static int Count; }
-
 Box<int>.Count = 1;
 Box<string>.Count = 2;
 Box<int>.Count++;
 Console.WriteLine($"{Box<int>.Count} {Box<string>.Count}");
+
+class Box<T> { public static int Count; }
 ```
 
 - [ ] `3 3`

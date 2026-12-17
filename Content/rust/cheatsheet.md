@@ -232,7 +232,6 @@ Custom error: enum + `impl Display` + `impl std::error::Error` + `From` impls, o
 
 ```rust
 trait Shape {
-    const SIDES: u32;                        // associated constant
     type Unit;                               // associated type
     fn area(&self) -> f64;                   // required
     fn describe(&self) -> String {           // provided (default)
@@ -240,10 +239,11 @@ trait Shape {
     }
 }
 
-impl Shape for Square { const SIDES: u32 = 4; type Unit = f64; fn area(&self) -> f64 { self.0 * self.0 } }
+impl Shape for Square { type Unit = f64; fn area(&self) -> f64 { self.0 * self.0 } }
 
 trait Named: std::fmt::Display {}            // supertrait: Named requires Display
 impl<T: std::fmt::Display> Named for T {}    // blanket implementation
+trait Limits { const MAX: u32; }            // associated constant (rules out `dyn Limits`)
 
 fn total(shapes: &[Box<dyn Shape<Unit = f64>>]) -> f64 { shapes.iter().map(|s| s.area()).sum() }
 ```
@@ -265,7 +265,7 @@ Derivable: `Debug Clone Copy PartialEq Eq PartialOrd Ord Hash Default`.
 | `x.into()` | `Into` (implement `From` instead) |
 | `&String` → `&str` | `AsRef`, `Borrow`, `Deref` |
 
-Static vs dynamic dispatch: `fn f(x: impl T)` / `fn f<X: T>(x: X)` → monomorphized; `fn f(x: &dyn T)` → vtable. Dyn-compatible (object-safe) traits have no generic methods and don't return `Self` by value.
+Static vs dynamic dispatch: `fn f(x: impl T)` / `fn f<X: T>(x: X)` → monomorphized; `fn f(x: &dyn T)` → vtable. Dyn-compatible (object-safe) traits have no generic methods, no methods returning `Self`, no associated constants and no generic associated types (unless the method is opted out with `where Self: Sized`).
 
 ### 10. Generics and lifetimes
 
@@ -290,7 +290,7 @@ Lifetime elision: each input reference gets its own lifetime; one input → outp
 ### 11. Closures
 
 ```rust
-let add = |a, b| a + b;
+let add = |a, b| a + b;  add(1, 2);           // types come from the first call
 let add_typed = |a: i32, b: i32| -> i32 { a + b };
 let mut count = 0;
 let mut inc = || count += 1;                  // FnMut
@@ -492,7 +492,7 @@ std::thread::sleep(Duration::from_millis(50));
 let secs = SystemTime::now().duration_since(UNIX_EPOCH)?.as_secs();   // wall clock
 ```
 
-Dates and time zones: `chrono` or `jiff` crates. Random numbers: `rand` crate (`rand::random::<u8>()`, `rand::rng().random_range(1..=6)` in rand 0.9).
+Dates and time zones: `chrono` or `jiff` crates. Random numbers: `rand` crate (`rand::random::<u8>()`, `rand::rng().random_range(1..=6)` with `use rand::RngExt;` in rand 0.10).
 
 ### 18. Concurrency
 

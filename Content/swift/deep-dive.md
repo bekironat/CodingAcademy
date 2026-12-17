@@ -8582,7 +8582,7 @@ A Swift 6.2 attribute that makes a `nonisolated async` function run on the concu
 
 `View` is main-actor isolated, so a `.task` closure starts on the main actor. Each `await` suspends it and frees the main actor for other work; the code after the `await` resumes on the main actor, so writing to `@State` there is safe. Network calls suspend without blocking. CPU-heavy synchronous work, such as parsing or image decoding, does block if it runs in the closure, so it belongs in a function that runs elsewhere, such as an `@concurrent` function or a separate actor.
 
-Cancellation is cooperative (Week 13). When the view disappears or the `id` changes, SwiftUI cancels the task; `Task.sleep` and `URLSession` throw `CancellationError`, but your own loops must check. A cancelled task can still reach the line that writes its result if the API it awaited ignored cancellation, so check before writing.
+Cancellation is cooperative (Week 13). When the view disappears or the `id` changes, SwiftUI cancels the task; `Task.sleep` throws `CancellationError` and `URLSession` throws `URLError(.cancelled)`, but your own loops must check. A cancelled task can still reach the line that writes its result if the API it awaited ignored cancellation, so check before writing.
 
 `onAppear { Task { ... } }` creates an unstructured task that SwiftUI doesn't own: it isn't cancelled on disappear, and every reappearance starts another.
 

@@ -698,11 +698,11 @@ stack.popLast()                        // O(1), returns Optional
 stack.removeFirst()                    // O(n)
 stack.remove(at: 1)                    // O(n)
 stack.removeAll { $0.isMultiple(of: 2) }
-stack.removeAll(keepingCapacity: true) // reuse the buffer
 stack.swapAt(0, 1)
 stack.reverse()                        // in place;  reversed() returns a view
 stack.shuffle()
 stack.reserveCapacity(1_000)           // avoid repeated reallocation when the size is known
+stack.removeAll(keepingCapacity: true) // empty it but reuse the buffer
 ```
 
 ##### Slicing
@@ -882,10 +882,10 @@ seen.contains(2)                    // O(1) average
 seen.remove(1)                      // returns the removed element (Optional)
 
 let a: Set = [1, 2, 3, 4], b: Set = [3, 4, 5]
-a.union(b)                          // [1, 2, 3, 4, 5]
-a.intersection(b)                   // [3, 4]
-a.subtracting(b)                    // [1, 2]
-a.symmetricDifference(b)            // [1, 2, 5]
+a.union(b)                          // {1, 2, 3, 4, 5}: sets are unordered, so printing may show any order
+a.intersection(b)                   // {3, 4}
+a.subtracting(b)                    // {1, 2}
+a.symmetricDifference(b)            // {1, 2, 5}
 a.isSubset(of: b); a.isSuperset(of: [1, 2]); a.isDisjoint(with: [9])
 
 let unique = Array(Set([3, 1, 3, 2]))                    // de-duplicate, order lost
@@ -1140,7 +1140,9 @@ func makeMultiplier(_ factor: Int) -> (Int) -> Int {
 let triple = makeMultiplier(3)
 triple(7)                                        // 21
 
-func retry<T>(times: Int, _ work: () throws -> T) rethrows -> T {
+// `throws`, not `rethrows`: a rethrows function may only throw errors thrown by its closure,
+// and this one throws the error it saved itself
+func retry<T>(times: Int, _ work: () throws -> T) throws -> T {
     var lastError: Error?
     for _ in 0..<times {
         do { return try work() } catch { lastError = error }
@@ -5414,7 +5416,7 @@ import Darwin
 import Glibc
 #endif
 
-struct FileHandle: ~Copyable {
+struct FileDescriptor: ~Copyable {
     private let fd: Int32
 
     init?(path: String) {
@@ -5442,8 +5444,8 @@ struct FileHandle: ~Copyable {
 private func sysClose(_ fd: Int32) -> Int32 { close(fd) }
 
 func use() {
-    guard let file = FileHandle(path: "/etc/hosts") else { return }
-    // let copy = file      // error: FileHandle is noncopyable
+    guard let file = FileDescriptor(path: "/etc/hosts") else { return }
+    // let copy = file      // error: FileDescriptor is noncopyable
     file.close()            // consumed; using `file` after this is a compile error
 }
 ```
@@ -5475,10 +5477,12 @@ func firstByte(of bytes: Span<UInt8>) -> UInt8? {
     bytes.isEmpty ? nil : bytes[0]
 }
 
-var data: [UInt8] = [1, 2, 3]
-let s = data.span          // borrow of `data`
-// data.append(4)          // error: `data` is borrowed while `s` is alive
-print(firstByte(of: s) ?? 0)
+func demo() {                  // inside a function: a span can't be stored in a global
+    var data: [UInt8] = [1, 2, 3]
+    let s = data.span          // borrow of `data`
+    // data.append(4)          // error: `data` is borrowed while `s` is alive
+    print(firstByte(of: s) ?? 0)
+}
 ```
 
 Writing your *own* functions that return `~Escapable` values requires lifetime-dependency annotations. In Swift 6.4 that is still experimental: the attribute is spelled `@_lifetime(...)` and needs `-enable-experimental-feature Lifetimes`. Consuming the standard library's spans needs no annotation.
@@ -5511,9 +5515,10 @@ let payload: [UInt8] = [0xDE, 0xAD, 0xBE, 0xEF]
 checksum(payload.span)                       // Array, ArraySlice, ContiguousArray, InlineArray, Data… expose .span
 checksum(payload.span.extracting(0..<2))     // sub-span, still safe
 
-var samples = [3, 1, 2]
-var ms = samples.mutableSpan
-ms[0] = 99                                   // in-place, exclusive access to `samples` while `ms` lives
+func zeroFirst(_ samples: inout [Int]) {     // spans live in local scopes, never in globals
+    var ms = samples.mutableSpan
+    ms[0] = 99                               // in-place, exclusive access to `samples` while `ms` lives
+}
 
 // Build an array by initializing its buffer directly: no zero-fill, no intermediate copies
 let squares = [Int](capacity: 8) { (out: inout OutputSpan<Int>) in
@@ -5572,25 +5577,22 @@ All of these exist so performance-critical code can avoid ARC and copies *withou
 `get` returns a **copy**; `set` writes a whole new value. `borrow`/`mutate` hand out direct access to the storage instead, which is required for noncopyable values and avoids copies for big ones.
 
 ```swift
-@safe public struct UniqueBoxLike<Value: ~Copyable>: ~Copyable {
-    private let pointer: UnsafeMutablePointer<Value>
+public struct Wrapper<Value: ~Copyable>: ~Copyable {
+    private var stored: Value
 
-    public init(_ value: consuming Value) {
-        pointer = .allocate(capacity: 1)
-        pointer.initialize(to: value)
-    }
+    public init(_ value: consuming Value) { stored = value }
 
     public var value: Value {
-        borrow { pointer.pointee }        // read in place
-        mutate { &pointer.pointee }       // modify in place
-    }
-
-    deinit {
-        pointer.deinitialize(count: 1)
-        pointer.deallocate()
+        borrow { stored }                 // read in place, no copy
+        mutate { &stored }                // modify in place
     }
 }
+
+var w = Wrapper(Token())                  // Token: ~Copyable
+w.value.refresh()                         // goes through `mutate`, no copy
 ```
+
+Returning memory reached through an unsafe pointer (`pointer.pointee`) from these accessors is not allowed in ordinary code: the standard library's `UniqueBox` does it with an underscored attribute. Use the accessors over stored properties, or use `UniqueBox` itself.
 
 #### New Standard-Library Types
 
@@ -5611,24 +5613,29 @@ box.value[0] = 1                                  // mutate in place through the
 The API surface in the 6.4 standard library:
 
 ```swift
-// UniqueBox<Value: ~Copyable>
-var box = UniqueBox(Token())          // init(_ value: consuming Value)
-box.value.refresh()                   // `value` has borrow/mutate accessors
-let token = box.consume()             // take the value out, ending the box
-let copy = box.clone()                // explicit deep copy, only when Value: Copyable
-box.span; box.mutableSpan             // one-element views
+// Noncopyable and ~Escapable values can't be globals, so this tour runs inside a function
+func tour(config: Int, counter: inout Int) {
+    // UniqueBox<Value: ~Copyable>
+    var box = UniqueBox(Token())          // init(_ value: consuming Value)
+    box.value.refresh()                   // `value` has borrow/mutate accessors
+    box.span; box.mutableSpan             // one-element views
+    let token = box.consume()             // take the value out, ending the box: `box` can't be used after this
 
-// UniqueArray<Element: ~Copyable>
-var handles = UniqueArray<FileHandle>(capacity: 8)     // also init()
-handles.append(FileHandle(path: "/tmp/a")!)            // elements are moved in, never copied
-handles.count; handles.capacity; handles.isEmpty
-handles.swapAt(0, 0); handles.reserveCapacity(16)
-for handle in handles { inspect(handle) }              // borrowing iteration through Iterable
-let moved = consume handles                            // transfer the whole array
+    let numbers = UniqueBox(42)
+    let copy = numbers.clone()            // explicit deep copy, only when Value is Copyable
 
-// Ref / MutableRef: a borrow you can store in a (~Escapable) struct
-let ref = Ref(config)                 // init(_ value: borrowing Value);  ref.value reads it
-var counterRef = MutableRef(&counter) // init(_ value: inout Value);      counterRef.value += 1
+    // UniqueArray<Element: ~Copyable>
+    var handles = UniqueArray<FileDescriptor>(capacity: 8)     // also init(); FileDescriptor is the §42 type
+    handles.append(FileDescriptor(path: "/tmp/a")!)            // elements are moved in, never copied
+    handles.count; handles.capacity; handles.isEmpty
+    handles.swapAt(0, 0); handles.reserveCapacity(16)
+    for handle in handles { inspect(handle) }              // borrowing iteration through Iterable
+    let moved = consume handles                            // transfer the whole array
+
+    // Ref / MutableRef: a borrow you can store in a (~Escapable) struct
+    let ref = Ref(config)                 // init(_ value: borrowing Value);  ref.value reads it
+    var counterRef = MutableRef(&counter) // init(_ value: inout Value);      counterRef.value += 1
+}
 
 // Iterable: the borrowing counterpart of Sequence
 // protocol Iterable<Element> { associatedtype BorrowingIterator: BorrowingIteratorProtocol
@@ -6935,7 +6942,7 @@ Do one per day in a scratch file, from memory, then check against the section.
 
 **Systems**
 
-13. `~Copyable` `FileHandle` with `consuming close()` and `deinit`. (§42)
+13. `~Copyable` `FileDescriptor` with `consuming close()` and `deinit`. (§42)
 14. `checksum(_: Span<UInt8>)`; call it with `Array`, `ArraySlice`, `InlineArray`. (§44)
 15. Predict `size` / `stride` / `alignment` for three structs; reorder fields to shrink them. (§51)
 16. Parse a big-endian `UInt32` length prefix from raw bytes two ways: `loadUnaligned` and shifts. (§47, §50)

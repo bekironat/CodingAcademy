@@ -449,7 +449,7 @@ A pointer that is two words wide: the data pointer plus metadata. `&[T]` and `&s
 <details>
 <summary>Answer</summary>
 
-Roughly: methods can't be generic over types, can't return `Self` by value or take `Self` by value without a `where Self: Sized` bound, and the trait can't require `Self: Sized`. Methods must have a receiver (`&self`, `&mut self`, `Box<Self>`, ...) or be excluded with `where Self: Sized`. The reason: a vtable needs one concrete function pointer per method, and generic methods would need infinitely many. `Clone` isn't dyn-compatible because `clone` returns `Self`.
+Roughly: methods can't be generic over types or return `Self` without a `where Self: Sized` bound, the trait can't require `Self: Sized`, and it can't have associated constants or generic associated types. (A method taking `self` by value is allowed; it just can't be called on a `dyn` value.) Methods must have a receiver (`&self`, `&mut self`, `Box<Self>`, ...) or be excluded with `where Self: Sized`. The reason: a vtable needs one concrete function pointer per method, and generic methods would need infinitely many. `Clone` isn't dyn-compatible because `clone` returns `Self`.
 
 </details>
 
@@ -544,7 +544,7 @@ Generic associated types (stable since 1.65): associated types with their own ge
 - `Rc<T>`: shared ownership with a non-atomic reference count, single thread only (`!Send`). For graphs, shared immutable config in one thread.
 - `Arc<T>`: same with an atomic count, so it's `Send + Sync` when `T` is. Slightly slower increments; use it when data is shared across threads.
 
-All three give shared, read-only access; mutation needs interior mutability inside (`RefCell`, `Mutex`).
+`Box` gives its single owner full `&mut` access; `Rc` and `Arc` give shared, read-only access, so mutation needs interior mutability inside (`RefCell`, `Mutex`).
 
 </details>
 
@@ -995,7 +995,7 @@ Unit tests in a `#[cfg(test)] mod tests` inside each file (they can test private
 <details>
 <summary>Answer</summary>
 
-The official linter, with hundreds of lints in groups (correctness, suspicious, style, complexity, perf, pedantic). Examples: `redundant_clone`, `manual_map` (a `match` that should be `.map`), `len_zero` (`len() == 0` → `is_empty()`), `unwrap_used` (opt-in), `large_enum_variant`, `clone_on_copy`, `ptr_arg` (`&Vec<T>` parameter → `&[T]`).
+The official linter, with hundreds of lints in groups (correctness, suspicious, style, complexity, perf, pedantic). Examples: `unnecessary_to_owned` (a `to_string()`/`to_owned()` that isn't needed), `manual_map` (a `match` that should be `.map`), `len_zero` (`len() == 0` → `is_empty()`), `unwrap_used` (opt-in), `large_enum_variant`, `clone_on_copy`, `ptr_arg` (`&Vec<T>` parameter → `&[T]`).
 
 </details>
 

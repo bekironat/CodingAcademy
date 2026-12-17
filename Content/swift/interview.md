@@ -446,7 +446,7 @@ Variadic generics (Swift 5.9): `func all<each T: Equatable>(_ a: repeat each T, 
 <details>
 <summary>Answer</summary>
 
-`Equatable` provides `==`. `Hashable` adds `hash(into:)` and is required for set elements and dictionary keys; equal values must produce equal hashes. `Comparable` adds `<` and enables `sorted()`, `min()` and ranges. The compiler synthesizes the first two for structs and enums whose members conform.
+`Equatable` provides `==`. `Hashable` adds `hash(into:)` and is required for set elements and dictionary keys; equal values must produce equal hashes. `Comparable` adds `<` and enables `sorted()`, `min()` and ranges. The compiler synthesizes `Equatable` and `Hashable` for structs and enums whose members conform, and `Comparable` for enums whose cases have no associated values or only `Comparable` ones (ordered by declaration).
 
 </details>
 
@@ -865,7 +865,7 @@ They are cancelled and then implicitly awaited when the scope exits.
 <details>
 <summary>Answer</summary>
 
-Cooperatively: cancelling a task sets a flag that propagates to its child tasks (not to unstructured tasks it created). Code must check `Task.isCancelled` or call `Task.checkCancellation()`; many system APIs, such as `Task.sleep` and `URLSession`, throw `CancellationError`. Code that never checks keeps running.
+Cooperatively: cancelling a task sets a flag that propagates to its child tasks (not to unstructured tasks it created). Code must check `Task.isCancelled` or call `Task.checkCancellation()`; many system APIs stop early and throw: `Task.sleep` throws `CancellationError`, while `URLSession` throws `URLError(.cancelled)`. Code that never checks keeps running.
 
 </details>
 
@@ -910,6 +910,8 @@ final class SearchModel {
                 results = found
             } catch is CancellationError {
                 // expected: a newer search replaced this one
+            } catch let error as URLError where error.code == .cancelled {
+                // URLSession reports cancellation as URLError, not CancellationError
             } catch {
                 results = []
             }
@@ -918,7 +920,7 @@ final class SearchModel {
 }
 ```
 
-Cancellation is cooperative, `CancellationError` is not shown to the user, and SwiftUI's `.task(id:)` does steps 1 and 2 for you.
+Cancellation is cooperative, and cancellation errors (`CancellationError` from `Task.sleep`, `URLError(.cancelled)` from `URLSession`) are not shown to the user, so a stale search never clears the newer one's results. SwiftUI's `.task(id:)` does steps 1 and 2 for you.
 
 </details>
 
@@ -1247,7 +1249,7 @@ final class LRUCache<Key: Hashable, Value> {
     private final class Node {
         let key: Key
         var value: Value
-        var prev: Node?
+        weak var prev: Node?     // weak: next links own the nodes, so no cycles
         var next: Node?
         init(key: Key, value: Value) { self.key = key; self.value = value }
     }
@@ -1301,7 +1303,7 @@ final class LRUCache<Key: Hashable, Value> {
 }
 ```
 
-Mention that the strong `prev` links form cycles between nodes; removing every node from the list on eviction (as here) breaks them, or make `prev` `weak`. Wrap it in an actor or a `Mutex` for concurrent use.
+Mention why `prev` is `weak`: with strong links in both directions, every pair of neighbours forms a retain cycle, so the nodes still in the list would leak when the cache itself is freed (removing evicted nodes only frees those). Wrap it in an actor or a `Mutex` for concurrent use.
 
 </details>
 

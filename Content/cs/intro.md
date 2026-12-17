@@ -177,7 +177,7 @@ Space complexity counts the **extra** memory an algorithm uses as n grows: new l
 
 - **Worst case** is what interviewers mean by default.
 - **Average case** matters when the worst case is rare: quicksort is O(n log n) on average, O(n²) in the worst case.
-- **Amortized** cost is the average over a long sequence of operations. Appending to a Python list (a dynamic array) is occasionally O(n) when it grows, but amortized O(1), because growth doubles the capacity and so happens rarely.
+- **Amortized** cost is the average over a long sequence of operations. Appending to a Python list (a dynamic array) is occasionally O(n) when it grows, but amortized O(1), because each growth multiplies the capacity by a constant factor and so happens rarely. (CPython grows a list by about an eighth each time; Rust's `Vec` and C#'s `List<T>` double. Any constant factor above 1 gives amortized O(1).)
 
 Big-O is an upper bound; **Big-Θ** (theta) is a tight bound and **Big-Ω** (omega) a lower bound. In interviews, "Big-O" is used loosely to mean the tight bound.
 
@@ -204,7 +204,7 @@ Big-O is an upper bound; **Big-Θ** (theta) is a tight bound and **Big-Ω** (ome
 
 An **array** stores its elements next to each other in memory. To find element `i`, the computer computes `start + i × element_size`, so indexing is O(1). That contiguous layout is also why arrays are fast to loop over: the CPU loads memory in chunks (cache lines), so neighbours come for free.
 
-A **dynamic array** (Python `list`, Rust `Vec`, C# `List<T>`, Swift `Array`) keeps spare capacity. When it's full, it allocates a bigger block (usually 1.5× or 2×) and copies everything over.
+A **dynamic array** (Python `list`, Rust `Vec`, C# `List<T>`, Swift `Array`) keeps spare capacity. When it's full, it allocates a bigger block (a constant factor larger: about 1.125× in CPython, 2× for Rust's `Vec` and C#'s `List<T>`) and copies everything over.
 
 | Operation | Cost | Why |
 |---|---|---|
@@ -216,7 +216,7 @@ A **dynamic array** (Python `list`, Rust `Vec`, C# `List<T>`, Swift `Array`) kee
 
 #### Strings
 
-A string is an array of characters (or of bytes in an encoding such as UTF-8). In Python, Java, C# and Swift, strings are **immutable**: every "change" makes a new string. Building a string in a loop with `s += piece` can therefore cost O(n²) in total; collect the pieces in a list and `"".join(pieces)` once.
+A string is an array of characters (or of bytes in an encoding such as UTF-8). In Python, Java and C#, strings are **immutable**: every "change" makes a new string. Building a string in a loop with `s += piece` can therefore cost O(n²) in total; collect the pieces in a list and `"".join(pieces)` once. (Swift's `String` is different: it's a mutable value type, so `s += piece` on a `var` appends in place, amortized O(1), like Rust's `String::push_str`.)
 
 ```python
 def reverse_words(sentence):
@@ -891,7 +891,7 @@ There are log n levels of splitting and each level does O(n) merging work: O(n l
 
 Pick a pivot, move smaller elements before it and larger ones after it, then sort both sides. It's usually the fastest in practice (in place, cache friendly), but a bad pivot every time (for example, always the first element of already-sorted input) gives O(n²). Random pivots make that astronomically unlikely.
 
-What do real libraries use? Python and Java (for objects) use **Timsort**, a merge sort that exploits already-sorted runs. C++, Rust (`sort_unstable`) and C# use introsort-style hybrids: quicksort that falls back to heapsort if recursion gets too deep, and insertion sort for tiny ranges.
+What do real libraries use? Python and Java (for objects) use **Timsort**, a merge sort that exploits already-sorted runs (CPython has used the refined Powersort merge policy since 3.11). C++, Rust (`sort_unstable`) and C# use introsort-style hybrids: quicksort that falls back to heapsort if recursion gets too deep, and insertion sort for tiny ranges.
 
 #### Sorting as a first step
 
@@ -1354,20 +1354,23 @@ A **race condition** is a bug whose outcome depends on the timing of threads. Th
 
 ```python
 import threading
+import time
 
 count = 0
 def work():
     global count
-    for _ in range(100_000):
-        count += 1          # read count, add 1, write back: three steps
+    for _ in range(10_000):
+        current = count         # 1. read
+        time.sleep(0)           # let another thread run here, as the OS may at any moment
+        count = current + 1     # 2. write back, overwriting any increment made meanwhile
 
 threads = [threading.Thread(target=work) for _ in range(4)]
 for t in threads: t.start()
 for t in threads: t.join()
-print(count)   # should be 400000; can be less when updates are lost
+print(count)   # should be 40000; prints far less (often about 10000): updates were lost
 ```
 
-Two threads read 41, both write 42, and one increment vanishes. (Python's global interpreter lock makes this rarer but doesn't prevent it.)
+Two threads read 41, both write 42, and one increment vanishes. The `time.sleep(0)` just makes the bad timing happen every time instead of once in a while. A plain `count += 1` has the same bug: with standard CPython's global interpreter lock it rarely shows up (a tight loop of 100,000 `count += 1` per thread usually prints the right total), but on a free-threaded build (`python3.14t`) or in C, Rust `unsafe`, C# or Swift, updates are lost routinely. Code that only works because of lucky timing is still wrong.
 
 #### Mutexes
 
@@ -1377,9 +1380,11 @@ A **mutex** (mutual exclusion lock) lets one thread at a time into a **critical 
 lock = threading.Lock()
 def work_safely():
     global count
-    for _ in range(100_000):
+    for _ in range(10_000):
         with lock:          # acquire; released automatically at the end
-            count += 1
+            current = count
+            time.sleep(0)
+            count = current + 1   # now always 40000 in total
 ```
 
 Every access to the shared data, reads included, must hold the same lock. Keep critical sections short: while one thread holds the lock, the others wait.
@@ -1470,7 +1475,7 @@ Cache-Control: max-age=60
 ```
 
 - **Methods**: GET (read), POST (create or act), PUT (replace), PATCH (modify), DELETE. GET, PUT and DELETE should be **idempotent**: doing them twice has the same effect as once.
-- **Status codes**: 2xx success, 3xx redirect, 4xx client error (400 bad request, 401 unauthenticated, 403 forbidden, 404 not found, 429 too many requests), 5xx server error.
+- **Status codes**: 2xx success, 3xx redirect, 4xx client error (400 bad request, 401 unauthorized, which really means not authenticated, 403 forbidden, 404 not found, 429 too many requests), 5xx server error.
 - HTTP is **stateless**: each request stands alone; cookies and tokens carry the session.
 - **HTTPS** is HTTP over TLS. HTTP/2 multiplexes many requests over one connection; HTTP/3 runs over QUIC.
 
@@ -1642,7 +1647,7 @@ A day has about 86,400 seconds, so 1 million requests a day is about 12 requests
 - Thomas H. Cormen et al., *Introduction to Algorithms*, 4th edition (MIT Press, 2022): the standard algorithms text.
 - Steven S. Skiena, *The Algorithm Design Manual*, 3rd edition (Springer, 2020): practical, with a catalogue of problems.
 - Remzi and Andrea Arpaci-Dusseau, *Operating Systems: Three Easy Pieces*, free at ostep.org: processes, memory and concurrency.
-- James Kurose and Keith Ross, *Computer Networking: A Top-Down Approach*, 8th edition (Pearson, 2021).
-- Martin Kleppmann, *Designing Data-Intensive Applications* (O'Reilly, 2017; 2nd edition in progress): databases, replication and distributed systems.
+- James Kurose and Keith Ross, *Computer Networking: A Top-Down Approach*, 9th edition (Pearson, 2025).
+- Martin Kleppmann and Chris Riccomini, *Designing Data-Intensive Applications*, 2nd edition (O'Reilly, 2026): databases, replication and distributed systems.
 - Erich Gamma et al., *Design Patterns* (Addison-Wesley, 1994).
 - Python documentation: `collections`, `heapq`, `bisect`, `threading` and `functools` modules, at docs.python.org.

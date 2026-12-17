@@ -74,9 +74,9 @@ Master theorem for T(n) = a·T(n/b) + O(nᵈ): if d > log_b a → O(nᵈ); if d 
 | merge | O(n log n) | O(n log n) | O(n log n) | O(n) | yes | linked lists, external sort |
 | quick | O(n log n) | O(n log n) | O(n²) | O(log n) | no | fastest in practice; random pivot |
 | heap | O(n log n) | O(n log n) | O(n log n) | O(1) | no | guaranteed, in place |
-| counting | O(n + k) | O(n + k) | O(n + k) | O(k) | yes | small integer range k |
+| counting | O(n + k) | O(n + k) | O(n + k) | O(n + k) | yes | small integer range k |
 | radix | O(d(n + b)) | same | same | O(n + b) | yes | d digits in base b |
-| Timsort | O(n) | O(n log n) | O(n log n) | O(n) | yes | Python, Java objects |
+| Timsort | O(n) | O(n log n) | O(n log n) | O(n) | yes | Python (Powersort merging since 3.11), Java objects |
 
 Comparison sorts need Ω(n log n) comparisons in the worst case.
 
@@ -221,13 +221,16 @@ def find(x):
         parent[x] = parent[parent[x]]   # path halving
         x = parent[x]
     return x
+size = [1] * n
 def union(a, b):
     ra, rb = find(a), find(b)
     if ra == rb: return False           # already connected: edge would form a cycle
-    parent[ra] = rb; return True
+    if size[ra] < size[rb]: ra, rb = rb, ra
+    parent[rb] = ra; size[ra] += size[rb]   # union by size: small tree under big
+    return True
 ```
 
-Union-find with path compression and union by rank: nearly O(1) per operation (inverse Ackermann).
+Union-find with path compression (or halving) and union by size or rank: nearly O(1) per operation (inverse Ackermann).
 
 ### 13. Graphs
 
@@ -251,7 +254,7 @@ Terms: directed/undirected, weighted, cycle, DAG, connected component, degree (i
 
 ```python
 def first_true(lo, hi, ok):      # ok: False...False True...True
-    while lo < hi:               # half-open: answer in [lo, hi]
+    while lo < hi:               # search space [lo, hi]; hi means "none true"
         mid = (lo + hi) // 2
         if ok(mid): hi = mid
         else: lo = mid + 1
@@ -302,7 +305,7 @@ def topo_sort(n, edges):         # Kahn's algorithm
 | Dijkstra | single source, weights ≥ 0 | O((V + E) log V) | no negative edges |
 | Bellman–Ford | single source, negative weights | O(V·E) | detects negative cycles |
 | Floyd–Warshall | all pairs | O(V³) | small V |
-| A* | single pair with heuristic | ≤ Dijkstra | admissible heuristic |
+| A* | single pair with heuristic | ≤ Dijkstra | consistent (monotone) heuristic |
 | Kruskal | minimum spanning tree | O(E log E) | sort edges + union-find |
 | Prim | minimum spanning tree | O(E log V) | heap |
 
@@ -420,8 +423,11 @@ Two's complement: −x = ~x + 1. Signed overflow is undefined in C; Python ints 
 Deadlock (Coffman) conditions: mutual exclusion, hold and wait, no preemption, circular wait. Prevent with a global lock order, try-lock with timeout, or acquiring all locks at once.
 
 ```python
-lock = threading.Lock(); with lock: ...
-sem = threading.Semaphore(3); with sem: ...
+import threading, queue
+lock = threading.Lock()
+with lock: ...
+sem = threading.Semaphore(3)
+with sem: ...
 cond = threading.Condition()
 with cond:
     while not ready: cond.wait()     # loop: spurious wakeups
@@ -429,7 +435,7 @@ q = queue.Queue(maxsize=100)         # thread-safe, blocking producer–consumer
 from concurrent.futures import ThreadPoolExecutor, ProcessPoolExecutor
 ```
 
-Async/await: cooperative tasks on few threads; best for I/O-bound work. Threads: preemptive, for blocking or CPU work. Python's GIL serialises bytecode: use processes for CPU-bound parallelism (free-threaded builds from 3.13 relax this).
+Async/await: cooperative tasks on few threads; best for I/O-bound work. Threads: preemptive, for blocking or CPU work. Python's GIL serialises bytecode: use processes for CPU-bound parallelism (free-threaded builds, experimental in 3.13 and supported from 3.14, remove this limit).
 
 | Language | Mutex | Atomics | Async |
 |---|---|---|---|
@@ -479,6 +485,8 @@ Generational hypothesis: most objects die young, so collect the young generation
 | internet | IP, ICMP | packet |
 | link | Ethernet, Wi-Fi, ARP | frame |
 
+TLS* really sits between transport and application; it's listed here by convention.
+
 | TCP | UDP |
 |---|---|
 | connection (SYN, SYN-ACK, ACK) | connectionless |
@@ -486,7 +494,7 @@ Generational hypothesis: most objects die young, so collect the young generation
 | flow + congestion control | none |
 | HTTP/1.1, HTTP/2, databases, SSH | DNS, VoIP, games, video, QUIC (HTTP/3) |
 
-HTTP: methods GET (safe, idempotent), POST, PUT (idempotent), PATCH, DELETE (idempotent). Status: 200 OK, 201 Created, 204 No Content, 301/302 redirect, 304 Not Modified, 400, 401 Unauthenticated, 403 Forbidden, 404, 409 Conflict, 429 Too Many Requests, 500, 502 Bad Gateway, 503 Unavailable.
+HTTP: methods GET (safe, idempotent), POST, PUT (idempotent), PATCH, DELETE (idempotent). Status: 200 OK, 201 Created, 204 No Content, 301/302 redirect, 304 Not Modified, 400, 401 Unauthorized (meaning not authenticated), 403 Forbidden, 404, 409 Conflict, 429 Too Many Requests, 500, 502 Bad Gateway, 503 Service Unavailable.
 
 URL visit: DNS → TCP (or QUIC) → TLS handshake → HTTP request → response → render (+ subresources). Ports: 80 HTTP, 443 HTTPS, 53 DNS, 22 SSH, 5432 PostgreSQL.
 
@@ -508,7 +516,7 @@ URL visit: DNS → TCP (or QUIC) → TLS handshake → HTTP request → response
 ```sql
 SELECT u.name, COUNT(o.id) AS orders
 FROM users u LEFT JOIN orders o ON o.user_id = u.id
-GROUP BY u.name HAVING COUNT(o.id) > 5
+GROUP BY u.id, u.name HAVING COUNT(o.id) > 5
 ORDER BY orders DESC LIMIT 10;
 CREATE INDEX idx_orders_user ON orders(user_id);
 ```

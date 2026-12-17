@@ -81,13 +81,13 @@ Deterministic destruction requires knowing when the last reference to an object 
 1. Generated code, simplified:
 
     ```csharp
-    sealed class DisplayClass { public int count; internal void Lambda() => count++; }
-
     var closure = new DisplayClass();
     closure.count = 0;
     Action inc = new Action(closure.Lambda);
     inc();
     Console.WriteLine(closure.count);   // 1
+
+    sealed class DisplayClass { public int count; internal void Lambda() => count++; }
     ```
 
     The local `count` becomes a field on the closure object, and both the method and the lambda use that field.
@@ -144,7 +144,7 @@ Teams should test concurrent code on Arm64 hardware (Apple Silicon development m
 
 ### Discussion question
 
-For: spans made the base library dramatically faster without unsafe code, improving every application that parses, formats, serialises or does I/O, and they gave C# a safe vocabulary for buffers comparable to Rust slices. The doubled API surface is mostly invisible because overload resolution picks the span versions automatically, and C# 14's implicit span conversions reduce friction further. Against: `ref struct` restrictions, `scoped`, and the `Span`/`Memory` split are real cognitive load, and misuse of pooling or `stackalloc` can introduce bugs that didn't exist with plain arrays. Application code should consume span-based APIs freely (they're just faster overloads) and write span-heavy code itself only in measured hot spots, parsers and libraries, where the benefit is proven.
+For: spans made the base library dramatically faster without unsafe code, improving every application that parses, formats, serialises or does I/O, and they gave C# a safe vocabulary for buffers comparable to Rust slices. The doubled API surface is mostly invisible because overload resolution picks the span versions automatically, and C# 14's first-class span conversions (arrays to spans in extension calls and type inference) reduce friction further. Against: `ref struct` restrictions, `scoped`, and the `Span`/`Memory` split are real cognitive load, and misuse of pooling or `stackalloc` can introduce bugs that didn't exist with plain arrays. Application code should consume span-based APIs freely (they're just faster overloads) and write span-heavy code itself only in measured hot spots, parsers and libraries, where the benefit is proven.
 
 ## lecture-12
 

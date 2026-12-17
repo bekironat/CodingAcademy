@@ -197,7 +197,7 @@ T(n) = 2T(n/2) + n²   d = 2 > 1                      → Θ(n²)
 ### Amortized cost
 
 ```text
-appends to a doubling array: 1 1 2 1 4 1 1 1 8 ...   (copy costs)
+doubling array, cost per append (write + copies): 1 2 3 1 5 1 1 1 9 ...
 total after n appends < 3n  →  O(1) amortized per append
 ```
 
@@ -503,7 +503,7 @@ img4 and img5 arrived but wait until img3 is retransmitted
 
 ```bash
 dig example.com +trace
-# . (root) → com. (TLD) → example.com. (authoritative) → A 93.184.215.14
+# . (root) → com. (TLD) → example.com. (authoritative) → A <IPv4 address>
 ```
 
 ### Forward secrecy

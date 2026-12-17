@@ -1,6 +1,6 @@
 # Rust Deep Dive: Exercises
 
-Two exercises per lecture, checked by the app. Each `##` heading is a lecture's anchor and each `###` heading starts an exercise. The checked option (`- [x]`) is the answer; the text after the options explains it. In "Predict the output" exercises, ` / ` separates lines of output. Every predicted output was produced by running the code with Rust 1.97 on a 64-bit target.
+Two exercises per lecture, checked by the app. Each `##` heading is a lecture's anchor and each `###` heading starts an exercise. The checked option (`- [x]`) is the answer; the text after the options explains it. In "Predict the output" exercises, ` / ` separates lines of output. Every predicted output was produced by running the code with Rust 1.100 on a 64-bit target.
 
 ## lecture-01
 
@@ -319,7 +319,7 @@ fn main() {
 
 ### Which ordering pair makes this message passing correct?
 
-Thread A writes `DATA = 42` (a plain store through an atomic or a mutex-free cell) and then sets `READY = true`. Thread B spins until `READY` is true, then reads `DATA`.
+Thread A stores 42 in `DATA` (an `AtomicU32`, with `Relaxed`) and then sets `READY = true`. Thread B spins until `READY` is true, then reads `DATA`.
 
 - [ ] `Relaxed` store of `READY`, `Relaxed` load of `READY`
 - [x] `Release` store of `READY`, `Acquire` load of `READY`
@@ -383,7 +383,7 @@ A borrow across an `.await` becomes a field pointing at another field of the sam
 
 ## lecture-11
 
-### Which `unsafe` function is unsound to expose as a safe API?
+### Which of these safe functions is unsound?
 
 - [ ] `fn get(v: &[u8], i: usize) -> Option<&u8>` that checks `i < v.len()` before `get_unchecked`.
 - [x] `fn first(v: &[u8]) -> &u8` that calls `v.get_unchecked(0)` without checking the length.

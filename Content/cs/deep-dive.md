@@ -324,7 +324,7 @@ A right rotation at `y` lifts its left child `x`:
 
 Inorder order is A, x, B, y, C before and after, so the tree is still a valid BST, but A moved up a level and C moved down. After an insert or delete, AVL trees walk back up and rotate wherever a height difference reaches 2 (at most two rotations per insert). Red-black trees recolour and rotate under a looser rule, so they do fewer rotations on writes and are slightly taller; they're the usual choice for in-memory ordered maps (C++ `std::map`, Java `TreeMap`, C# `SortedDictionary`).
 
-On disk, each node visit is a block read costing microseconds (SSD) to milliseconds (spinning disk), so the goal is to minimise the number of nodes visited. A **B-tree** packs hundreds of keys into a node sized to a disk page (4–16 KB). With fanout 500, three levels index 500³ = 125 million keys, and the top levels stay cached in memory, so a lookup costs one or two disk reads. **B+ trees** keep all values in the leaves and link the leaves in order, so a range scan finds the first key and then reads leaves sequentially; that's the layout of indexes in PostgreSQL, MySQL InnoDB and SQLite. Rust's `BTreeMap` uses a B-tree in memory for the cache reasons from Lecture 01.
+On disk, each node visit is a block read costing microseconds (SSD) to milliseconds (spinning disk), so the goal is to minimise the number of nodes visited. A **B-tree** packs hundreds of keys into a node sized to a disk page (4–16 KB). With fanout 500, three levels index 500³ = 125 million keys, and the top levels stay cached in memory, so a lookup costs one or two disk reads. **B+ trees** keep all values in the leaves and link the leaves in order, so a range scan finds the first key and then reads leaves sequentially; that's the layout of indexes in PostgreSQL and MySQL InnoDB (SQLite uses B+ trees for tables and plain B-trees for indexes). Rust's `BTreeMap` uses a B-tree in memory for the cache reasons from Lecture 01.
 
 Hash indexes answer only equality. B+ trees answer equality, ranges, prefixes and `ORDER BY`, which is why they're the default.
 
@@ -803,7 +803,7 @@ print(subset_sum(list(range(1, 25)), 1000))       # (False, 1)
 - `suffix[i]` is the sum of all numbers from i onward. If it's less than what remains, no choice of the rest can reach the target, so the branch is cut.
 - `remaining < 0` cuts branches that overshoot; it's valid because all numbers are positive.
 - With the numbers sorted descending, the search takes 10, then tries 9, 8, 7 and 6, each overshooting and cut one call later, and finds 10 + 5 = 15 after 11 calls.
-- For `range(1, 25)` the total is 300, below 1,000, so the root is pruned at once. Without pruning, the search would visit up to 2²⁴ ≈ 16 million nodes.
+- For `range(1, 25)` the total is 300, below 1,000, so the root is pruned at once. Without pruning, the search would examine up to 2²⁴ ≈ 16 million complete subsets, about 33 million calls.
 - Subset sum is NP-complete, but with small integer targets a DP over reachable sums (O(n × target)) is also available: pseudo-polynomial.
 
 #### Pitfall
@@ -900,7 +900,7 @@ if __name__ == "__main__":
 - Twenty 100 ms sleeps take about 2 s on one thread and about 0.1 s on twenty: blocked threads don't use the CPU, so the pool overlaps the waits.
 - The CPU-bound task gains little from four threads in standard CPython, because the global interpreter lock lets only one thread run Python bytecode at a time.
 - Four processes each have their own interpreter and run on separate cores, so they finish several times faster (on a machine with four or more cores), at the cost of process start-up and pickling arguments and results.
-- In Rust, C#, Java, Go or Swift, threads run Python-free and the CPU-bound threaded case scales with cores; free-threaded CPython builds (3.13 onwards) remove the GIL limitation as well.
+- In Rust, C#, Java, Go or Swift, threads run Python-free and the CPU-bound threaded case scales with cores; free-threaded CPython builds (experimental in 3.13, officially supported from 3.14) remove the GIL limitation as well.
 
 #### Pitfall
 
@@ -949,7 +949,7 @@ Interviews ask about mutexes and semaphores by name, and production bugs come fr
 
 #### How it works
 
-A mutex is a small word in memory. Locking tries an atomic compare-and-swap from "unlocked" to "locked" (Lecture 10). If that succeeds, there is no system call at all: uncontended locks cost a few nanoseconds. If it fails, the thread spins briefly (the holder may release soon), then asks the kernel to put it to sleep until the word changes (Linux `futex`, macOS `os_unfair_lock`, Windows `WaitOnAddress`). Unlocking stores "unlocked" and, if there are sleepers, wakes one.
+A mutex is a small word in memory. Locking tries an atomic compare-and-swap from "unlocked" to "locked" (Lecture 10). If that succeeds, there is no system call at all: uncontended locks cost a few nanoseconds. If it fails, the thread spins briefly (the holder may release soon), then asks the kernel to put it to sleep until the word changes (Linux `futex`, macOS `__ulock_wait`, which `os_unfair_lock` is built on, Windows `WaitOnAddress`). Unlocking stores "unlocked" and, if there are sleepers, wakes one.
 
 Locking also has a memory effect: everything written before an unlock is visible to the thread that next locks the same mutex. That ordering, not just the exclusion, is why every access to shared data must go through the lock.
 
@@ -1017,7 +1017,7 @@ Protecting writes but not reads. A thread that reads `balance` without the lock 
 
 - Remove the lock from `withdraw` in a version with 100 threads each withdrawing 1 from a balance of 50, add a tiny `time.sleep(0)` between check and update, and count successful withdrawals.
 - Replace `while` with `if` in `withdraw_when_possible`, add a second waiter, and look for a negative balance.
-- Run ThreadSanitizer (`-fsanitize=thread` in C, C++, Swift, or `cargo +nightly` with `-Zsanitizer=thread` in Rust) on a small racy program.
+- Run ThreadSanitizer (`-fsanitize=thread` in C and C++, `-sanitize=thread` in Swift, or `cargo +nightly` with `-Zsanitizer=thread` in Rust) on a small racy program.
 
 #### Check your understanding
 
@@ -1236,7 +1236,7 @@ Reading "RSS went down" or "free memory is high" as proof that memory was return
 
 - In C, `malloc` 1 GB, sleep, then write to every 4,096th byte; watch the process's resident memory grow only as pages are touched.
 - On Linux, `perf stat -e page-faults,dTLB-load-misses` around a program that randomly accesses a large array, with and without transparent huge pages.
-- In Java or C#, enable GC logging (`-Xlog:gc`, `DOTNET_gcServer` with event counters) and compare young and old collection counts and pause times.
+- In Java, enable GC logging with `-Xlog:gc`; in .NET, watch the GC counters with `dotnet-counters monitor --counters System.Runtime` (or record GC events with `dotnet-trace`). Compare young and old collection counts and pause times.
 
 #### Check your understanding
 
@@ -1453,4 +1453,4 @@ Replication copies data for availability and read scale, with a choice between s
 - Mara Bos, *Rust Atomics and Locks* (O'Reilly, 2023): atomics, memory ordering and how locks are built.
 - Richard Jones, Antony Hosking and Eliot Moss, *The Garbage Collection Handbook*, 2nd edition (CRC Press, 2023).
 - Ilya Grigorik, *High Performance Browser Networking* (O'Reilly), free at hpbn.co: TCP, TLS and HTTP performance.
-- Martin Kleppmann, *Designing Data-Intensive Applications* (O'Reilly, 2017): replication, partitioning, consistency and stream processing.
+- Martin Kleppmann and Chris Riccomini, *Designing Data-Intensive Applications*, 2nd edition (O'Reilly, 2026): replication, partitioning, consistency and stream processing.
