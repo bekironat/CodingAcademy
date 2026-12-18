@@ -25,6 +25,8 @@ struct TodayView: View {
                 Section { skillsLink }
             }
 
+            TodayCoursesSection()
+
             #if os(iOS)
             if session.isAvailable, !plan.isComplete, !plan.items.isEmpty {
                 Section {

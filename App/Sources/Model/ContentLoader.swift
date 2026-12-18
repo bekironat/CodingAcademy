@@ -9,6 +9,8 @@ enum ContentLoader {
         var contents: [Track: TrackContent]
         /// Language ID → what its parts let you build, and where it leads.
         var outcomes: [String: SkillOutcomes] = [:]
+        /// Language ID → its placement quiz source (`placement.md`), for the course planner.
+        var placement: [String: String] = [:]
     }
 
     private static func url(_ path: String, extension ext: String) -> URL? {
@@ -61,7 +63,11 @@ enum ContentLoader {
                   let data = try? Data(contentsOf: url), let decoded = try? SkillOutcomes.decode(data) else { continue }
             outcomes[language.id] = decoded
         }
-        return Loaded(manifest: manifest, contents: contents, outcomes: outcomes)
+        var placement: [String: String] = [:]
+        for language in manifest.languages {
+            if let text = language.placement.flatMap(read) { placement[language.id] = text }
+        }
+        return Loaded(manifest: manifest, contents: contents, outcomes: outcomes, placement: placement)
     }
 }
 

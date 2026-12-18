@@ -37,7 +37,7 @@ struct CodingAcademyApp: App {
 }
 
 enum AppTab: String, Hashable {
-    case today, learn, practice, progress, settings, search
+    case today, learn, courses, practice, progress, settings, search
 }
 
 /// A unit opened for reading. `review` opens it as today's spaced review.
@@ -68,6 +68,7 @@ enum AppRoute: Hashable {
     case settings
     case conceptMap
     case skills
+    case course(String)
 
     var unit: UnitRoute? {
         if case .unit(let route) = self { route } else { nil }
@@ -85,6 +86,7 @@ struct RootView: View {
     @State private var tab: AppTab = .today
     @State private var todayPath: [AppRoute] = []
     @State private var learnPath: [AppRoute] = []
+    @State private var coursesPath: [AppRoute] = []
     @State private var practicePath: [AppRoute] = []
     @State private var progressPath: [AppRoute] = []
     @State private var searchPath: [AppRoute] = []
@@ -109,6 +111,7 @@ struct RootView: View {
         .onChange(of: records) { _, newValue in store.update(records: newValue) }
         .onChange(of: recalls) { _, newValue in store.update(recalls: newValue) }
         .onChange(of: preferences.plan) { _, _ in store.refresh() }
+        .onChange(of: preferences.courses) { _, _ in store.refresh() }
         .onChange(of: preferences.remindersEnabled) { _, _ in store.refresh() }
         .onChange(of: preferences.reminderMinute) { _, _ in store.refresh() }
         .onChange(of: preferences.streakReminderEnabled) { _, _ in store.refresh() }
@@ -155,6 +158,11 @@ struct RootView: View {
                     LearnView().unitDestinations(path: $learnPath)
                 }
             }
+            Tab("Courses", systemImage: "map", value: AppTab.courses) {
+                NavigationStack(path: $coursesPath) {
+                    CoursesView().unitDestinations(path: $coursesPath)
+                }
+            }
             // On iPhone, Practice is a section of Today and Settings opens from Today's toolbar, so
             // the tab bar keeps to four items and nothing moves under "More".
             #if os(macOS)
@@ -190,6 +198,7 @@ struct RootView: View {
         switch tab {
         case .today: $todayPath
         case .learn: $learnPath
+        case .courses: $coursesPath
         case .practice: $practicePath
         case .progress: $progressPath
         case .search: $searchPath
@@ -253,6 +262,11 @@ struct UnitNavigator {
         path?.wrappedValue.append(.unit(route))
     }
 
+    /// Opens any screen of the tab's stack, such as a course.
+    @MainActor func push(route: AppRoute) {
+        path?.wrappedValue.append(route)
+    }
+
     /// Opens a track's list of units.
     @MainActor func push(_ track: Track) {
         path?.wrappedValue.append(.track(track))
@@ -292,6 +306,7 @@ extension View {
                 case .settings: SettingsView()
                 case .conceptMap: ConceptMapView()
                 case .skills: SkillsView()
+                case .course(let id): CourseDetailView(courseID: id)
                 }
             }
             .environment(\.unitNavigator, UnitNavigator(path: path))

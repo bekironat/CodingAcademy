@@ -40,6 +40,12 @@ final class StudyStore {
     private(set) var allInterviewQuestions: [InterviewQuestion] = []
     /// Term links, concept graphs and the search index, built after the content loads.
     private(set) var aids = LearningAids()
+    /// Subject ID → its placement quiz, for the course planner.
+    private(set) var placementBanks: [String: PlacementBank] = [:]
+    /// Course ID → today's plan for that course.
+    private(set) var coursePlans: [String: DayPlan] = [:]
+    /// Course ID → its progress and expected finish.
+    private(set) var courseForecasts: [String: CourseForecast] = [:]
 
     /// Practice covers the current subject, or every subject when this is on.
     var practiceAllSubjects = UserDefaults.standard.bool(forKey: "practice.allSubjects") {
@@ -64,6 +70,10 @@ final class StudyStore {
         contents = loaded.contents
         outcomes = loaded.outcomes
         catalog = Catalog(tracks: manifest.languages.flatMap(\.trackList).compactMap { contents[$0]?.catalog })
+        let catalog = catalog
+        placementBanks = loaded.placement.reduce(into: [:]) { banks, entry in
+            banks[entry.key] = PlacementBank.parse(entry.value, subject: entry.key, catalog: catalog).bank
+        }
         // A language removed from the content falls back to the first one.
         if manifest.language(preferences.plan.language) == nil, let first = manifest.languages.first {
             preferences.plan.language = first.id
@@ -147,6 +157,9 @@ final class StudyStore {
             ($0.track, planner.forecast(for: $0.track, today: today, log: log))
         })
         updateAchievements(planner, timeline: timeline)
+        let scheduler = courseScheduler
+        coursePlans = Dictionary(uniqueKeysWithValues: courses.map { ($0.id, scheduler.plan(for: $0, day: today, log: log)) })
+        courseForecasts = Dictionary(uniqueKeysWithValues: courses.map { ($0.id, scheduler.forecast(for: $0, today: today, log: log)) })
 
         // Celebrate what changed since the last refresh on the same day (never on launch).
         if previous.day == today {

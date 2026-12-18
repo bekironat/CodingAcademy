@@ -9,6 +9,7 @@ import SwiftUI
 @Observable
 final class Preferences {
     private static let planKey = "planSettings"
+    private static let coursesKey = "courses"
     private let defaults = UserDefaults.standard
     private let cloud = NSUbiquitousKeyValueStore.default
 
@@ -17,6 +18,15 @@ final class Preferences {
             guard plan != oldValue, let data = try? JSONEncoder().encode(plan) else { return }
             defaults.set(data, forKey: Self.planKey)
             cloud.set(data, forKey: Self.planKey)
+        }
+    }
+
+    /// Courses from the course planner. Synced like the plan, so every device shows the same paths.
+    var courses: [Course] {
+        didSet {
+            guard courses != oldValue, let data = try? JSONEncoder().encode(courses) else { return }
+            defaults.set(data, forKey: Self.coursesKey)
+            cloud.set(data, forKey: Self.coursesKey)
         }
     }
 
@@ -48,6 +58,8 @@ final class Preferences {
         let local = defaults.data(forKey: Self.planKey)
         let synced = NSUbiquitousKeyValueStore.default.data(forKey: Self.planKey)
         plan = (synced ?? local).flatMap { try? JSONDecoder().decode(PlanSettings.self, from: $0) } ?? .default
+        let coursesData = NSUbiquitousKeyValueStore.default.data(forKey: Self.coursesKey) ?? defaults.data(forKey: Self.coursesKey)
+        courses = coursesData.flatMap { try? JSONDecoder().decode([Course].self, from: $0) } ?? []
         remindersEnabled = defaults.bool(forKey: "remindersEnabled")
         reminderMinute = defaults.object(forKey: "reminderMinute") as? Int ?? 19 * 60
         streakReminderEnabled = defaults.object(forKey: "streakReminderEnabled") as? Bool ?? true
@@ -68,6 +80,10 @@ final class Preferences {
             if let data = cloud.data(forKey: Self.planKey),
                let synced = try? JSONDecoder().decode(PlanSettings.self, from: data), synced != plan {
                 plan = synced
+            }
+            if let data = cloud.data(forKey: Self.coursesKey),
+               let synced = try? JSONDecoder().decode([Course].self, from: data), synced != courses {
+                courses = synced
             }
         }
     }

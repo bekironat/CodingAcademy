@@ -8,6 +8,8 @@
       "version": "Rust 1.100 · 2024 edition",
       "category": "language",
       "outcomes": "rust/outcomes",
+      "placement": "rust/placement",
+      "goals": ["systems", "switch"],
       "tracks": [
         { "kind": "intro", "file": "rust/intro", "title": "Rust from Zero" },
         { "kind": "cheatsheet", "file": "rust/cheatsheet", "title": "Rust Cheat Sheet" },
@@ -24,6 +26,8 @@
       "version": "C# 14 · .NET 10 LTS (C# 15 notes)",
       "category": "language",
       "outcomes": "csharp/outcomes",
+      "placement": "csharp/placement",
+      "goals": ["backend", "switch"],
       "tracks": [
         { "kind": "intro", "file": "csharp/intro", "title": "C# from Zero" },
         { "kind": "cheatsheet", "file": "csharp/cheatsheet", "title": "C# Cheat Sheet" },
@@ -40,6 +44,8 @@
       "version": "Swift 6.4 · Swift 6 language mode",
       "category": "language",
       "outcomes": "swift/outcomes",
+      "placement": "swift/placement",
+      "goals": ["switch"],
       "tracks": [
         { "kind": "intro", "file": "swift/intro", "title": "Swift from Zero" },
         { "kind": "cheatsheet", "file": "swift/cheatsheet", "title": "Swift Cheat Sheet" },
@@ -56,6 +62,8 @@
       "version": "Language-neutral · Python examples",
       "category": "fundamentals",
       "outcomes": "cs/outcomes",
+      "placement": "cs/placement",
+      "goals": ["interview", "systems", "backend", "fundamentals"],
       "tracks": [
         { "kind": "intro", "file": "cs/intro", "title": "CS Fundamentals from Zero" },
         { "kind": "cheatsheet", "file": "cs/cheatsheet", "title": "CS Fundamentals Cheat Sheet" },

@@ -45,6 +45,10 @@ public struct LanguageInfo: Codable, Sendable, Hashable, Identifiable {
     /// Optional path inside `Content/` (without `.json`) of what each part lets you build and
     /// what it adds to a career (see `SkillOutcomes`).
     public var outcomes: String?
+    /// Optional path inside `Content/` (without `.md`) of the placement quiz (see `PlacementBank`).
+    public var placement: String?
+    /// Course goals this subject is suggested for (`CourseGoal.manifestTag`): `systems`, `backend`…
+    public var goals: [String]
 
     public struct TrackFile: Codable, Sendable, Hashable {
         public var kind: TrackKind
@@ -71,7 +75,8 @@ public struct LanguageInfo: Codable, Sendable, Hashable, Identifiable {
     }
 
     public init(id: String, name: String, systemImage: String, color: String, version: String?,
-                category: SubjectCategory = .language, tracks: [TrackFile], outcomes: String? = nil) {
+                category: SubjectCategory = .language, tracks: [TrackFile], outcomes: String? = nil,
+                placement: String? = nil, goals: [String] = []) {
         self.id = id
         self.name = name
         self.systemImage = systemImage
@@ -80,10 +85,12 @@ public struct LanguageInfo: Codable, Sendable, Hashable, Identifiable {
         self.category = category
         self.tracks = tracks
         self.outcomes = outcomes
+        self.placement = placement
+        self.goals = goals
     }
 
     private enum CodingKeys: String, CodingKey {
-        case id, name, systemImage, color, version, category, tracks, outcomes
+        case id, name, systemImage, color, version, category, tracks, outcomes, placement, goals
     }
 
     public init(from decoder: any Decoder) throws {
@@ -96,6 +103,8 @@ public struct LanguageInfo: Codable, Sendable, Hashable, Identifiable {
         category = try container.decodeIfPresent(SubjectCategory.self, forKey: .category) ?? .language
         tracks = try container.decode([TrackFile].self, forKey: .tracks)
         outcomes = try container.decodeIfPresent(String.self, forKey: .outcomes)
+        placement = try container.decodeIfPresent(String.self, forKey: .placement)
+        goals = try container.decodeIfPresent([String].self, forKey: .goals) ?? []
     }
 
     public func file(for kind: TrackKind) -> TrackFile? { tracks.first { $0.kind == kind } }
