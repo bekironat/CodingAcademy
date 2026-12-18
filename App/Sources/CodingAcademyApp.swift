@@ -27,6 +27,7 @@ struct CodingAcademyApp: App {
         .defaultSize(width: 1100, height: 760)
         .commands {
             LessonCommands()
+            SubjectCommands(store: store)
             CommandGroup(after: .toolbar) {
                 Button("Larger Text") { preferences.increaseText() }.keyboardShortcut("+", modifiers: .command)
                 Button("Smaller Text") { preferences.decreaseText() }.keyboardShortcut("-", modifiers: .command)

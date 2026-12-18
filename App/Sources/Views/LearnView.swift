@@ -2,7 +2,7 @@ import StudyCore
 import SwiftUI
 
 /// The subject's home (a programming language): its four tracks, with progress, and a
-/// switcher, grouped by category, when there is more than one subject.
+/// switcher (SubjectSwitcher.swift) on its header card and in the toolbar.
 struct LearnView: View {
     @Environment(StudyStore.self) private var store
     @Environment(\.unitNavigator) private var navigator
@@ -11,7 +11,7 @@ struct LearnView: View {
         List {
             if let language = store.language {
                 Section {
-                    header(language)
+                    SubjectHeaderCard(language: language)
                 }
 
                 Section("Tracks") {
@@ -46,49 +46,8 @@ struct LearnView: View {
         }
         .navigationTitle(store.language?.name ?? "Learn")
         .toolbar {
-            if store.languages.count > 1 {
-                ToolbarItem(placement: .primaryAction) { languageMenu }
-            }
+            ToolbarItem(placement: .primaryAction) { SubjectToolbarButton() }
         }
-    }
-
-    private var languageMenu: some View {
-        Menu {
-            Picker("Subject", selection: Binding(
-                get: { store.language?.id ?? "" },
-                set: { store.selectLanguage($0) })) {
-                ForEach(store.subjectGroups) { group in
-                    Section(group.category.title) {
-                        ForEach(group.subjects) { language in
-                            Label(language.name, systemImage: language.systemImage).tag(language.id)
-                        }
-                    }
-                }
-            }
-        } label: {
-            Label("Subject", systemImage: "globe")
-        }
-    }
-
-    private func header(_ language: LanguageInfo) -> some View {
-        HStack(spacing: 14) {
-            Image(systemName: language.systemImage)
-                .font(.title)
-                .foregroundStyle(.white)
-                .frame(width: 56, height: 56)
-                .background(language.tint.gradient, in: RoundedRectangle(cornerRadius: 14))
-            VStack(alignment: .leading, spacing: 3) {
-                Text(language.name).font(.title2.weight(.semibold))
-                if let version = language.version {
-                    Text(version).font(.subheadline).foregroundStyle(.secondary)
-                }
-                Text("Introduction, cheat sheet, interview guide and deep dive")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-            Spacer(minLength: 0)
-        }
-        .padding(.vertical, 4)
     }
 
     private func trackRow(_ track: Track) -> some View {

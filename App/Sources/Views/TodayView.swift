@@ -70,7 +70,10 @@ struct TodayView: View {
                                        description: Text("You've finished every \(store.language?.name ?? "") track. Reviews will keep showing up here when they're due."))
             }
         }
-        .navigationTitle(store.language.map { "Today · \($0.name)" } ?? "Today")
+        .navigationTitle(store.languages.count > 1 ? "Today" : store.language.map { "Today · \($0.name)" } ?? "Today")
+        .toolbar {
+            ToolbarItem(placement: .navigation) { SubjectToolbarButton() }
+        }
         #if os(iOS)
         .listStyle(.insetGrouped)
         .toolbar {
