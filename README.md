@@ -129,3 +129,9 @@ Unit IDs are stable across revisions:
 - interview and cheat-sheet sections by their title without the number.
 
 Keep anchors when you edit a file and progress carries over. Renaming an interview section's title resets that section's progress. Practice items are identified inside their unit: flashcards by their term, interview questions by their text and exercises by their position, so renaming a term or rewording a question resets only that item's practice history.
+
+## License
+
+Copyright (C) 2026 bekironat
+
+Coding Academy is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, version 3 (GPL-3.0). If you distribute a modified version, you must release its source code under the same license. See [LICENSE](LICENSE) for the full text.
