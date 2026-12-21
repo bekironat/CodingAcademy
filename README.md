@@ -134,4 +134,4 @@ Keep anchors when you edit a file and progress carries over. Renaming an intervi
 
 Copyright (C) 2026 bekironat
 
-Coding Academy is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, version 3 (GPL-3.0). If you distribute a modified version, you must release its source code under the same license. See [LICENSE](LICENSE) for the full text.
+Coding Academy is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, version 3 (GPL-3.0). If you distribute a modified version, you must release its source code under the same license. See [LICENSE](LICENSE) for the full text. It builds on [MarkdownViewer](https://github.com/bekironat/MarkdownViewer), also GPL-3.0.
