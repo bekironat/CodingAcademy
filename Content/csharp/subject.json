@@ -1,0 +1,60 @@
+{
+  "$schema": "../../docs/content-spec/schemas/subject.schema.json",
+  "specVersion": 1,
+  "id": "csharp",
+  "name": "C#",
+  "category": "language",
+  "order": 20,
+  "systemImage": "number",
+  "color": "purple",
+  "goals": [
+    "backend",
+    "switch"
+  ],
+  "codeFence": "csharp",
+  "target": {
+    "label": "C# 14 · .NET 10 LTS (C# 15 notes)",
+    "versions": {
+      "csharp": "14",
+      "dotnet": "10",
+      "preview": "C# 15 / .NET 11"
+    },
+    "verifiedOn": "2026-12-17",
+    "notes": "Every code block compiled with .NET 10; C# 15 notes checked with Roslyn 5.13 and .NET 11.0.1."
+  },
+  "content": {
+    "version": "1.2.0",
+    "updated": "2026-12-18",
+    "reviewed": "2026-12-17",
+    "reviewEveryDays": 180
+  },
+  "releaseNotes": [
+    {
+      "title": "What's new in C#",
+      "url": "https://learn.microsoft.com/dotnet/csharp/whats-new/"
+    },
+    {
+      "title": ".NET release notes",
+      "url": "https://github.com/dotnet/core/tree/main/release-notes"
+    }
+  ],
+  "tracks": {
+    "intro": {
+      "title": "C# from Zero"
+    },
+    "cheatsheet": {
+      "title": "C# Cheat Sheet"
+    },
+    "interview": {
+      "title": "C# Interview Guide"
+    },
+    "deepDive": {
+      "title": "C# Deep Dive",
+      "answers": true,
+      "exercises": true,
+      "cardExamples": true
+    }
+  },
+  "outcomes": "outcomes.json",
+  "placement": "placement.md"
+}

@@ -58,7 +58,10 @@ Game engines (Unity, Unreal Engine, Godot) live in a separate app, GameDev Acade
 
 ```
 Content/
-  languages.json             The list of subjects and their files
+  languages.json             The list of subjects the app reads (generated from each subject.json)
+  rust/subject.json          Subject metadata: target release, content version, track titles
+  rust/CHANGELOG.md          What changed in each content version
+  rust/ids.lock.json         Every progress ID, so updates can't silently lose them (generated)
   rust/intro.md              Introduction
   rust/cheatsheet.md         Cheat Sheet
   rust/interview.md          Interview guide (answers inline in <details>)
@@ -68,6 +71,8 @@ Content/
   rust/deep-dive-card-examples.md   Code or diagram examples for the flashcards (optional)
   csharp/                    The same files for each other subject
 docs/AUTHORING.md            How to write content and add a language
+docs/content-spec/           Content specification, workflows, JSON schemas and a subject template
+tools/content/               academy_content.py: check, index, lock, bump, new and import subject packages
 Packages/StudyCore/          Pure Swift: manifest, splits files into units, daily planner, recall grades, flashcards,
                              interview questions, exercises, streaks, widget snapshot (tested)
 App/Sources/Model/           SwiftData records, study store, preferences, reminders, content loader, offline pack,

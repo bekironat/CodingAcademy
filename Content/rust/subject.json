@@ -1,0 +1,59 @@
+{
+  "$schema": "../../docs/content-spec/schemas/subject.schema.json",
+  "specVersion": 1,
+  "id": "rust",
+  "name": "Rust",
+  "category": "language",
+  "order": 10,
+  "systemImage": "gearshape.2",
+  "color": "orange",
+  "goals": [
+    "systems",
+    "switch"
+  ],
+  "codeFence": "rust",
+  "target": {
+    "label": "Rust 1.100 · 2024 edition",
+    "versions": {
+      "rust": "1.100",
+      "edition": "2024"
+    },
+    "verifiedOn": "2026-12-17",
+    "notes": "Every code block compiled and run with Rust 1.97 and 1.100.1."
+  },
+  "content": {
+    "version": "1.2.0",
+    "updated": "2026-12-18",
+    "reviewed": "2026-12-17",
+    "reviewEveryDays": 84
+  },
+  "releaseNotes": [
+    {
+      "title": "Rust release notes",
+      "url": "https://github.com/rust-lang/rust/blob/main/RELEASES.md"
+    },
+    {
+      "title": "Rust Blog",
+      "url": "https://blog.rust-lang.org/"
+    }
+  ],
+  "tracks": {
+    "intro": {
+      "title": "Rust from Zero"
+    },
+    "cheatsheet": {
+      "title": "Rust Cheat Sheet"
+    },
+    "interview": {
+      "title": "Rust Interview Guide"
+    },
+    "deepDive": {
+      "title": "Rust Deep Dive",
+      "answers": true,
+      "exercises": true,
+      "cardExamples": true
+    }
+  },
+  "outcomes": "outcomes.json",
+  "placement": "placement.md"
+}

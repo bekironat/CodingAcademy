@@ -1,0 +1,28 @@
+{
+  "$schema": "../../docs/content-spec/schemas/subject.schema.json",
+  "specVersion": 1,
+  "id": "{{id}}",
+  "name": "{{name}}",
+  "category": "{{category}}",
+  "order": {{order}},
+  "systemImage": "book.closed",
+  "color": "blue",
+  "goals": ["switch"],
+  "codeFence": "{{fence}}",
+  "target": {
+    "label": "{{name}} X.Y",
+    "versions": { "{{id}}": "X.Y" },
+    "verifiedOn": "{{today}}",
+    "notes": "How the code blocks were verified (compiler/runtime and exact version)."
+  },
+  "content": { "version": "0.1.0", "updated": "{{today}}", "reviewed": "{{today}}", "reviewEveryDays": 180 },
+  "releaseNotes": [ { "title": "{{name}} release notes", "url": "https://example.org/release-notes" } ],
+  "tracks": {
+    "intro":      { "title": "{{name}} from Zero" },
+    "cheatsheet": { "title": "{{name}} Cheat Sheet" },
+    "interview":  { "title": "{{name}} Interview Guide" },
+    "deepDive":   { "title": "{{name}} Deep Dive", "answers": true, "exercises": true, "cardExamples": true }
+  },
+  "outcomes": "outcomes.json",
+  "placement": "placement.md"
+}

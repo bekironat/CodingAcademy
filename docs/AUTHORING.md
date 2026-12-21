@@ -1,32 +1,22 @@
 # Authoring guide
 
+> The formal rules (package layout, `subject.json`, IDs, versioning, validation) are in the [content specification](content-spec/README.md); recipes for adding a subject or updating one for a new release are in [content-spec/WORKFLOWS.md](content-spec/WORKFLOWS.md). This guide covers how to write each track.
+
 All content is Markdown, rendered by the Markdown Viewer engine (CommonMark + GitHub extensions, callouts, Mermaid, `<details>`, footnotes, math). The app cuts each file into study units by its headings, so the heading layout matters; everything else is free-form.
 
 ## The manifest
 
-`Content/languages.json` lists each subject (a programming language). The optional `category` decides where the subject appears in the app's pickers: `"language"` subjects are listed under Languages and `"fundamentals"` subjects (language-neutral computer science, such as `cs`) under Computer Science. Game engines belong in GameDev Academy, which shares this format and uses `"engine"`.
+Each subject is a package folder, `Content/<id>/`, with a `subject.json` that holds its metadata: name, SF Symbol, colour, category, course-planner goals, the release it targets, its content version and the titles of its four tracks. `Content/languages.json`, the list the app reads, is generated from those files, so never edit it by hand:
 
-```json
-{
-  "id": "go",                    // used in every unit ID: never rename it once people have progress
-  "name": "Go",
-  "systemImage": "hare",         // SF Symbol
-  "color": "cyan",               // red orange yellow green mint teal cyan blue indigo purple pink brown
-  "version": "Go 1.27",
-  "category": "language",       // "language" (the default when left out), "fundamentals" or "engine"
-  "tracks": [
-    { "kind": "intro",      "file": "go/intro",      "title": "Go from Zero" },
-    { "kind": "cheatsheet", "file": "go/cheatsheet", "title": "Go Cheat Sheet" },
-    { "kind": "interview",  "file": "go/interview",  "title": "Go Interview Guide" },
-    { "kind": "deepDive",   "file": "go/deep-dive",  "title": "Go Deep Dive", "answers": "go/deep-dive-answers",
-      "exercises": "go/deep-dive-exercises", "cardExamples": "go/deep-dive-card-examples" }
-  ]
-}
+```bash
+python3 tools/content/academy_content.py index
 ```
 
-(JSON has no comments; remove them in the real file.) A subject can also list `"outcomes": "go/outcomes"`, a JSON file for the Skills & Career screen: a `summary` of where the language is used, `roles` (`title`, `detail`), and one `skills` entry per part or phase of the intro, deep dive and interview tracks (`track`, `group` as the part's label such as `"Part II"`, `headline`, `canDo` list, `career`). The tests check that every part has exactly one skill. See `Content/rust/outcomes.json`.
+The optional `category` decides where the subject appears in the app's pickers: `"language"` subjects are listed under Languages and `"fundamentals"` subjects (language-neutral computer science, such as `cs`) under Computer Science. Game engines belong in GameDev Academy, which shares this format and uses `"engine"`. The subject `id` is used in every unit ID: never rename it once people have progress.
 
- `file` paths are relative to `Content/`, without `.md`. `answers`, `exercises` and `cardExamples` are optional: a file that is listed but missing is skipped, and the track works without it.
+Start a new subject with `python3 tools/content/academy_content.py new <id> --name <Name> --fence <lang>`, which copies [the template](content-spec/templates/subject/). Every field of `subject.json` is described in [SPEC.md §3](content-spec/SPEC.md#3-subjectjson).
+
+`outcomes.json` feeds the Skills & Career screen: a `summary` of where the language is used, `roles` (`title`, `detail`), and one `skills` entry per part or phase of the intro, deep dive and interview tracks (`track`, `group` as the part's label such as `"Part II"`, `headline`, `canDo` list, `career`). The tests check that every part has exactly one skill. See `Content/rust/outcomes.json`.
 
 ## Heading layout (all four tracks)
 
@@ -163,8 +153,11 @@ Optional caption or text diagram.
 ## Checking your work
 
 ```bash
-cd Packages/StudyCore && swift test
+python3 tools/content/academy_content.py check      # layout, companion files, lost IDs, index
+cd Packages/StudyCore && swift test                 # the app's own parser
 ```
+
+`check` also compares each subject with its `ids.lock.json` and fails if an ID that people may have progress on has disappeared (see [SPEC.md §8](content-spec/SPEC.md#8-identity-and-progress)).
 
 `ManifestTests` checks every language: all four files exist and parse into unique, non-overlapping units, and references come last. Add a few language-specific expectations (unit counts, first IDs) to `CatalogTests.swift` when you add a language.
 

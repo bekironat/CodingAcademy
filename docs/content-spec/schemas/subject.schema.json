@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/bekironat/CodingAcademy/docs/content-spec/schemas/subject.schema.json",
+  "title": "Coding Academy subject package metadata (Content/<id>/subject.json)",
+  "description": "Spec version 1. See docs/content-spec/SPEC.md §3.",
+  "type": "object",
+  "required": ["specVersion", "id", "name", "order", "systemImage", "color", "codeFence", "target", "content", "tracks"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "specVersion": { "const": 1 },
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,23}$", "description": "Never change once shipped: every progress ID starts with it." },
+    "name": { "type": "string", "minLength": 1 },
+    "category": { "enum": ["language", "fundamentals", "engine"], "default": "language" },
+    "order": { "type": "integer", "description": "Position in pickers and languages.json; lower first." },
+    "systemImage": { "type": "string", "minLength": 1, "description": "SF Symbol name." },
+    "color": { "enum": ["red", "orange", "yellow", "green", "mint", "teal", "cyan", "blue", "indigo", "purple", "pink", "brown"] },
+    "goals": {
+      "type": "array", "uniqueItems": true,
+      "items": { "enum": ["interview", "switch", "systems", "backend", "fundamentals"] }
+    },
+    "codeFence": { "type": "string", "minLength": 1, "description": "Main code-block language, such as java." },
+    "target": {
+      "type": "object",
+      "required": ["label", "versions"],
+      "additionalProperties": false,
+      "properties": {
+        "label": { "type": "string", "minLength": 1, "description": "Shown in the app; becomes `version` in languages.json." },
+        "versions": { "type": "object", "minProperties": 1, "additionalProperties": { "type": "string" } },
+        "verifiedOn": { "type": "string", "format": "date" },
+        "notes": { "type": "string" }
+      }
+    },
+    "content": {
+      "type": "object",
+      "required": ["version", "updated"],
+      "additionalProperties": false,
+      "properties": {
+        "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+        "updated": { "type": "string", "format": "date" },
+        "reviewed": { "type": "string", "format": "date" },
+        "reviewEveryDays": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "releaseNotes": {
+      "type": "array",
+      "items": {
+        "type": "object", "required": ["title", "url"], "additionalProperties": false,
+        "properties": { "title": { "type": "string" }, "url": { "type": "string", "pattern": "^https://" } }
+      }
+    },
+    "tracks": {
+      "type": "object",
+      "required": ["intro", "cheatsheet", "interview", "deepDive"],
+      "additionalProperties": false,
+      "properties": {
+        "intro": { "$ref": "#/$defs/track" },
+        "cheatsheet": { "$ref": "#/$defs/track" },
+        "interview": { "$ref": "#/$defs/track" },
+        "deepDive": {
+          "type": "object", "required": ["title"], "additionalProperties": false,
+          "properties": {
+            "title": { "type": "string", "minLength": 1 },
+            "answers": { "type": "boolean" },
+            "exercises": { "type": "boolean" },
+            "cardExamples": { "type": "boolean" }
+          }
+        }
+      }
+    },
+    "outcomes": { "const": "outcomes.json" },
+    "placement": { "const": "placement.md" },
+    "lint": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "skip": {
+          "type": "array", "uniqueItems": true,
+          "items": { "enum": ["anchor", "title-label", "unit-length", "code-fence", "deep-dive-sections", "interview-answer", "placement-coverage", "extra-file"] }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "track": {
+      "type": "object", "required": ["title"], "additionalProperties": false,
+      "properties": { "title": { "type": "string", "minLength": 1 } }
+    }
+  }
+}

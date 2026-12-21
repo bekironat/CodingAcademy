@@ -1,4 +1,5 @@
 {
+  "_generated": "Built by tools/content/academy_content.py index from Content/*/subject.json. Edit those files, not this one.",
   "languages": [
     {
       "id": "rust",
@@ -9,13 +10,34 @@
       "category": "language",
       "outcomes": "rust/outcomes",
       "placement": "rust/placement",
-      "goals": ["systems", "switch"],
+      "goals": [
+        "systems",
+        "switch"
+      ],
       "tracks": [
-        { "kind": "intro", "file": "rust/intro", "title": "Rust from Zero" },
-        { "kind": "cheatsheet", "file": "rust/cheatsheet", "title": "Rust Cheat Sheet" },
-        { "kind": "interview", "file": "rust/interview", "title": "Rust Interview Guide" },
-        { "kind": "deepDive", "file": "rust/deep-dive", "title": "Rust Deep Dive", "answers": "rust/deep-dive-answers",
-          "exercises": "rust/deep-dive-exercises", "cardExamples": "rust/deep-dive-card-examples" }
+        {
+          "kind": "intro",
+          "file": "rust/intro",
+          "title": "Rust from Zero"
+        },
+        {
+          "kind": "cheatsheet",
+          "file": "rust/cheatsheet",
+          "title": "Rust Cheat Sheet"
+        },
+        {
+          "kind": "interview",
+          "file": "rust/interview",
+          "title": "Rust Interview Guide"
+        },
+        {
+          "kind": "deepDive",
+          "file": "rust/deep-dive",
+          "title": "Rust Deep Dive",
+          "answers": "rust/deep-dive-answers",
+          "exercises": "rust/deep-dive-exercises",
+          "cardExamples": "rust/deep-dive-card-examples"
+        }
       ]
     },
     {
@@ -27,13 +49,34 @@
       "category": "language",
       "outcomes": "csharp/outcomes",
       "placement": "csharp/placement",
-      "goals": ["backend", "switch"],
+      "goals": [
+        "backend",
+        "switch"
+      ],
       "tracks": [
-        { "kind": "intro", "file": "csharp/intro", "title": "C# from Zero" },
-        { "kind": "cheatsheet", "file": "csharp/cheatsheet", "title": "C# Cheat Sheet" },
-        { "kind": "interview", "file": "csharp/interview", "title": "C# Interview Guide" },
-        { "kind": "deepDive", "file": "csharp/deep-dive", "title": "C# Deep Dive", "answers": "csharp/deep-dive-answers",
-          "exercises": "csharp/deep-dive-exercises", "cardExamples": "csharp/deep-dive-card-examples" }
+        {
+          "kind": "intro",
+          "file": "csharp/intro",
+          "title": "C# from Zero"
+        },
+        {
+          "kind": "cheatsheet",
+          "file": "csharp/cheatsheet",
+          "title": "C# Cheat Sheet"
+        },
+        {
+          "kind": "interview",
+          "file": "csharp/interview",
+          "title": "C# Interview Guide"
+        },
+        {
+          "kind": "deepDive",
+          "file": "csharp/deep-dive",
+          "title": "C# Deep Dive",
+          "answers": "csharp/deep-dive-answers",
+          "exercises": "csharp/deep-dive-exercises",
+          "cardExamples": "csharp/deep-dive-card-examples"
+        }
       ]
     },
     {
@@ -45,13 +88,33 @@
       "category": "language",
       "outcomes": "swift/outcomes",
       "placement": "swift/placement",
-      "goals": ["switch"],
+      "goals": [
+        "switch"
+      ],
       "tracks": [
-        { "kind": "intro", "file": "swift/intro", "title": "Swift from Zero" },
-        { "kind": "cheatsheet", "file": "swift/cheatsheet", "title": "Swift Cheat Sheet" },
-        { "kind": "interview", "file": "swift/interview", "title": "Swift Interview Guide" },
-        { "kind": "deepDive", "file": "swift/deep-dive", "title": "Swift Deep Dive", "answers": "swift/deep-dive-answers",
-          "exercises": "swift/deep-dive-exercises", "cardExamples": "swift/deep-dive-card-examples" }
+        {
+          "kind": "intro",
+          "file": "swift/intro",
+          "title": "Swift from Zero"
+        },
+        {
+          "kind": "cheatsheet",
+          "file": "swift/cheatsheet",
+          "title": "Swift Cheat Sheet"
+        },
+        {
+          "kind": "interview",
+          "file": "swift/interview",
+          "title": "Swift Interview Guide"
+        },
+        {
+          "kind": "deepDive",
+          "file": "swift/deep-dive",
+          "title": "Swift Deep Dive",
+          "answers": "swift/deep-dive-answers",
+          "exercises": "swift/deep-dive-exercises",
+          "cardExamples": "swift/deep-dive-card-examples"
+        }
       ]
     },
     {
@@ -63,13 +126,36 @@
       "category": "fundamentals",
       "outcomes": "cs/outcomes",
       "placement": "cs/placement",
-      "goals": ["interview", "systems", "backend", "fundamentals"],
+      "goals": [
+        "interview",
+        "systems",
+        "backend",
+        "fundamentals"
+      ],
       "tracks": [
-        { "kind": "intro", "file": "cs/intro", "title": "CS Fundamentals from Zero" },
-        { "kind": "cheatsheet", "file": "cs/cheatsheet", "title": "CS Fundamentals Cheat Sheet" },
-        { "kind": "interview", "file": "cs/interview", "title": "CS Fundamentals Interview Guide" },
-        { "kind": "deepDive", "file": "cs/deep-dive", "title": "CS Fundamentals Deep Dive", "answers": "cs/deep-dive-answers",
-          "exercises": "cs/deep-dive-exercises", "cardExamples": "cs/deep-dive-card-examples" }
+        {
+          "kind": "intro",
+          "file": "cs/intro",
+          "title": "CS Fundamentals from Zero"
+        },
+        {
+          "kind": "cheatsheet",
+          "file": "cs/cheatsheet",
+          "title": "CS Fundamentals Cheat Sheet"
+        },
+        {
+          "kind": "interview",
+          "file": "cs/interview",
+          "title": "CS Fundamentals Interview Guide"
+        },
+        {
+          "kind": "deepDive",
+          "file": "cs/deep-dive",
+          "title": "CS Fundamentals Deep Dive",
+          "answers": "cs/deep-dive-answers",
+          "exercises": "cs/deep-dive-exercises",
+          "cardExamples": "cs/deep-dive-card-examples"
+        }
       ]
     }
   ]

@@ -1,0 +1,14 @@
+{
+  "summary": "Where {{name}} is used and why it is worth learning.",
+  "roles": [
+    { "title": "A role", "detail": "What people in it build with {{name}}." }
+  ],
+  "skills": [
+    { "track": "intro", "group": "Part I", "headline": "What finishing Part I lets you do",
+      "canDo": ["Something concrete"], "career": "What it adds to your career." },
+    { "track": "deepDive", "group": "Phase I", "headline": "What finishing Phase I lets you do",
+      "canDo": ["Something concrete"], "career": "What it adds to your career." },
+    { "track": "interview", "group": "Part I", "headline": "What finishing Part I lets you answer",
+      "canDo": ["Something concrete"], "career": "What it adds to your career." }
+  ]
+}

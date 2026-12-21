@@ -1,0 +1,56 @@
+{
+  "$schema": "../../docs/content-spec/schemas/subject.schema.json",
+  "specVersion": 1,
+  "id": "cs",
+  "name": "CS Fundamentals",
+  "category": "fundamentals",
+  "order": 40,
+  "systemImage": "cpu",
+  "color": "teal",
+  "goals": [
+    "interview",
+    "systems",
+    "backend",
+    "fundamentals"
+  ],
+  "codeFence": "python",
+  "target": {
+    "label": "Language-neutral · Python examples",
+    "versions": {
+      "python": "3.14"
+    },
+    "verifiedOn": "2026-12-17",
+    "notes": "All runnable Python snippets checked; the atomics example is Rust."
+  },
+  "content": {
+    "version": "1.2.0",
+    "updated": "2026-12-18",
+    "reviewed": "2026-12-17",
+    "reviewEveryDays": 365
+  },
+  "releaseNotes": [
+    {
+      "title": "What's new in Python",
+      "url": "https://docs.python.org/3/whatsnew/"
+    }
+  ],
+  "tracks": {
+    "intro": {
+      "title": "CS Fundamentals from Zero"
+    },
+    "cheatsheet": {
+      "title": "CS Fundamentals Cheat Sheet"
+    },
+    "interview": {
+      "title": "CS Fundamentals Interview Guide"
+    },
+    "deepDive": {
+      "title": "CS Fundamentals Deep Dive",
+      "answers": true,
+      "exercises": true,
+      "cardExamples": true
+    }
+  },
+  "outcomes": "outcomes.json",
+  "placement": "placement.md"
+}
