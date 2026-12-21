@@ -11,22 +11,30 @@ docs/content-spec/SPEC.md. Standard library only; runs on Python 3.9 or later.
     python3 tools/content/academy_content.py bump ID major|minor|patch --note "..."
     python3 tools/content/academy_content.py new ID --name NAME --fence LANG
     python3 tools/content/academy_content.py import SRC_DIR [--replace] [--allow-removed]
+    python3 tools/content/academy_content.py pack --out DIR --base-url URL [--previous CATALOG]
+    python3 tools/content/academy_content.py sign CATALOG   (needs the `cryptography` package)
 
 The app's own parser (Packages/StudyCore, `swift test`) stays the final word. This tool mirrors
 its rules closely enough to catch layout mistakes and lost progress before you build.
 """
 
 import argparse
+import base64
 import datetime
+import hashlib
 import json
 import os
 import re
 import shutil
 import sys
 import unicodedata
+import zlib
 from pathlib import Path
 
 SPEC_VERSION = 1
+# Format of catalog.json and of the .pack files the app downloads (SPEC §12). Raise it only for
+# changes old apps can't read; they then keep the content they have.
+PACK_FORMAT = 1
 ROOT = Path(__file__).resolve().parents[2]
 CONTENT = ROOT / "Content"
 SPEC_DIR = ROOT / "docs" / "content-spec"
@@ -1046,6 +1054,111 @@ def cmd_status(args):
     return 0
 
 
+# ---------------------------------------------------------------------------------------------
+# Content packs (SPEC §12): what the app downloads to update content without an app update
+
+def changelog_notes(path, version):
+    """The bullet lines of the changelog entry for `version`."""
+    if not path.exists():
+        return []
+    notes, inside = [], False
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if line.startswith("## "):
+            inside = line[3:].strip().startswith(version + " ")
+            continue
+        if inside and re.match(r"^[-*] ", line):
+            notes.append(line[2:].strip())
+    return notes
+
+
+def build_pack(folder, meta):
+    """The bytes of one subject's pack: raw DEFLATE of a JSON object holding every spec file."""
+    files = {}
+    for path in sorted(folder.iterdir()):
+        if path.is_file() and path.name in PACKAGE_FILES:
+            files[path.name] = path.read_text(encoding="utf-8")
+    body = {"format": PACK_FORMAT, "id": meta["id"], "version": meta["content"]["version"],
+            "specVersion": meta.get("specVersion", SPEC_VERSION), "entry": manifest_entry(meta), "files": files}
+    raw = json.dumps(body, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    compressor = zlib.compressobj(9, zlib.DEFLATED, -15)  # raw DEFLATE, what NSData.decompressed(.zlib) reads
+    return compressor.compress(raw) + compressor.flush()
+
+
+def version_tuple(text):
+    m = SEMVER_RE.match(text or "")
+    return tuple(int(x) for x in m.groups()) if m else (0, 0, 0)
+
+
+def cmd_pack(args):
+    packages = subjects()
+    failed = False
+    for folder, _ in packages:
+        report, _, _ = check_package(folder)
+        if report.errors:
+            report.show()
+            failed = True
+    if failed:
+        print("pack: fix the errors above first", file=sys.stderr)
+        return 1
+    previous = {}
+    if args.previous and Path(args.previous).exists():
+        with open(args.previous, encoding="utf-8") as f:
+            previous = {s["id"]: s for s in json.load(f).get("subjects", [])}
+    out = Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+    base = args.base_url.rstrip("/") + "/"
+    now = datetime.datetime.now(datetime.timezone.utc)
+    entries, changed = [], []
+    for folder, meta in packages:
+        sid, version = meta["id"], meta["content"]["version"]
+        old = previous.get(sid)
+        if old and old.get("version") == version:
+            entries.append(old)  # unchanged: keep pointing at the pack already published
+            continue
+        if old and version_tuple(version) < version_tuple(old.get("version")):
+            print("pack: %s %s is older than the published %s" % (sid, version, old["version"]), file=sys.stderr)
+            return 1
+        data = build_pack(folder, meta)
+        name = "%s-%s.pack" % (sid, version)
+        (out / name).write_bytes(data)
+        entries.append({
+            "id": sid, "name": meta["name"], "version": version,
+            "specVersion": meta.get("specVersion", SPEC_VERSION),
+            "updated": meta["content"].get("updated"), "target": meta["target"]["label"],
+            "url": base + name, "sha256": hashlib.sha256(data).hexdigest(), "bytes": len(data),
+            "changes": changelog_notes(folder / "CHANGELOG.md", version)})
+        changed.append("%s %s" % (sid, version))
+    catalog = {"format": PACK_FORMAT, "catalogVersion": int(now.strftime("%Y%m%d%H%M")),
+               "published": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "subjects": entries}
+    (out / "catalog.json").write_text(json.dumps(catalog, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    print("changed: " + (", ".join(changed) if changed else "nothing"))
+    if args.github_output:
+        with open(args.github_output, "a", encoding="utf-8") as f:
+            f.write("changed=%s\n" % ("true" if changed else "false"))
+            f.write("summary=%s\n" % ", ".join(changed))
+    return 0
+
+
+def cmd_sign(args):
+    """Writes CATALOG.sig: the base64 Ed25519 signature of the catalog's bytes. The private key is
+    the base64 of its 32 raw bytes, read from $CONTENT_SIGNING_KEY."""
+    try:
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+    except ImportError:
+        print("sign: needs the cryptography package (pip install cryptography)", file=sys.stderr)
+        return 1
+    key_text = os.environ.get("CONTENT_SIGNING_KEY", "").strip()
+    if not key_text:
+        print("sign: set CONTENT_SIGNING_KEY", file=sys.stderr)
+        return 1
+    key = Ed25519PrivateKey.from_private_bytes(base64.b64decode(key_text))
+    path = Path(args.catalog)
+    signature = key.sign(path.read_bytes())
+    Path(str(path) + ".sig").write_text(base64.b64encode(signature).decode("ascii") + "\n", encoding="ascii")
+    print("signed %s" % path)
+    return 0
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Coding Academy content tool (docs/content-spec/SPEC.md)")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -1080,6 +1193,15 @@ def main(argv=None):
     p.set_defaults(func=cmd_import)
     p = sub.add_parser("status", help="list subjects, their targets, versions and review dates")
     p.set_defaults(func=cmd_status)
+    p = sub.add_parser("pack", help="build the content packs and catalog.json the app downloads")
+    p.add_argument("--out", required=True, help="folder for catalog.json and the .pack files")
+    p.add_argument("--base-url", required=True, help="where the packs will be downloadable from")
+    p.add_argument("--previous", help="the catalog.json published last; unchanged subjects keep their packs")
+    p.add_argument("--github-output", help="append changed=true|false to this file (GitHub Actions)")
+    p.set_defaults(func=cmd_pack)
+    p = sub.add_parser("sign", help="sign a catalog.json with the key in $CONTENT_SIGNING_KEY")
+    p.add_argument("catalog")
+    p.set_defaults(func=cmd_sign)
     args = parser.parse_args(argv)
     return args.func(args)
 

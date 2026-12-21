@@ -1,0 +1,58 @@
+name: Publish content
+
+# Publishes content updates the app downloads (docs/content-spec/SPEC.md §12).
+# Merging to main is the approval: drafts on branches never reach the app.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "Content/**"
+      - "tools/content/**"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-content
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install the signing library
+        run: pip install cryptography
+      - name: Check every subject package
+        run: python3 tools/content/academy_content.py check
+      - name: Download the catalog published last
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/previous.json" \
+            "https://github.com/${GITHUB_REPOSITORY}/releases/latest/download/catalog.json" \
+            || echo "No catalog published yet."
+      - name: Build the packs that changed
+        id: pack
+        run: |
+          tag="content-$(date -u +%Y%m%d-%H%M)"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          python3 tools/content/academy_content.py pack --out dist \
+            --base-url "https://github.com/${GITHUB_REPOSITORY}/releases/download/$tag" \
+            --previous "$RUNNER_TEMP/previous.json" --github-output "$GITHUB_OUTPUT"
+      - name: Sign the catalog
+        if: steps.pack.outputs.changed == 'true'
+        env:
+          CONTENT_SIGNING_KEY: ${{ secrets.CONTENT_SIGNING_KEY }}
+        run: python3 tools/content/academy_content.py sign dist/catalog.json
+      - name: Create the release
+        if: steps.pack.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.pack.outputs.tag }}
+          SUMMARY: ${{ steps.pack.outputs.summary }}
+        run: |
+          gh release create "$TAG" dist/* --target "$GITHUB_SHA" --latest \
+            --title "Content $TAG" --notes "Content update: $SUMMARY. Published from $GITHUB_SHA."

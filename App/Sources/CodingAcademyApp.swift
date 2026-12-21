@@ -108,6 +108,8 @@ struct RootView: View {
             store.update(records: records)
             store.update(recalls: recalls)
             await store.load()
+            ContentUpdater.shared.reloadContent = { [store] in await store.reloadContent() }
+            await ContentUpdater.shared.checkIfDue(manifest: store.manifest)
         }
         .onChange(of: records) { _, newValue in store.update(records: newValue) }
         .onChange(of: recalls) { _, newValue in store.update(recalls: newValue) }
@@ -118,7 +120,12 @@ struct RootView: View {
         .onChange(of: preferences.streakReminderEnabled) { _, _ in store.refresh() }
         .onChange(of: preferences.streakReminderMinute) { _, _ in store.refresh() }
         .onChange(of: scenePhase) { _, phase in
-            if phase == .active { store.checkDay() }
+            if phase == .active {
+                store.checkDay()
+                if store.isLoaded {
+                    Task { await ContentUpdater.shared.checkIfDue(manifest: store.manifest) }
+                }
+            }
         }
         .task {
             for await _ in NotificationCenter.default.notifications(named: .NSCalendarDayChanged) {

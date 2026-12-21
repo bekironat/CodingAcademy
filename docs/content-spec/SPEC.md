@@ -482,3 +482,38 @@ The spec, the tool and the app's parser change together. A change that existing 
 ### History
 
 - **1** (2026-12-21): first version. Formalises the format the four launch subjects use, and adds `subject.json`, `CHANGELOG.md`, `ids.lock.json` and the generated `languages.json`.
+- **1** (2026-12-21): §12, publishing content updates, added. No package changes.
+
+---
+
+## 12. Publishing content updates
+
+The app updates its content from GitHub without a new app build. What it downloads is built from the same `Content/<id>/` packages.
+
+### 12.1 What is published
+
+`academy_content.py pack` checks every package, then writes into one folder:
+
+- `<id>-<version>.pack` for each subject whose `content.version` changed since the last publish: the raw DEFLATE of a JSON object `{format, id, version, specVersion, entry, files}`, where `entry` is the subject's `languages.json` entry and `files` maps each spec file name to its text.
+- `catalog.json`: `format`, `catalogVersion` (`YYYYMMDDHHMM`, grows with every publish), `published`, and one entry per subject with `id`, `name`, `version`, `specVersion`, `updated`, `target`, `url`, `sha256`, `bytes` and `changes` (the bullet lines of that version's changelog entry). Unchanged subjects keep the entry, and the pack URL, of the previous catalog.
+
+`academy_content.py sign catalog.json` writes `catalog.json.sig`, the base64 Ed25519 signature of the catalog's bytes, with the private key in `$CONTENT_SIGNING_KEY`. The app holds the public key and ignores a catalog whose signature doesn't match; each pack is then checked against the `sha256` and `bytes` in the signed catalog.
+
+### 12.2 How it is published
+
+The **Publish content** workflow (`.github/workflows/publish-content.yml`) runs when a push to `main` changes `Content/` or the tool, and on demand. It runs `check`, downloads the catalog published last, packs, signs, and creates a GitHub Release named `content-YYYYMMDD-HHMM` with the new packs and the catalog, marked as latest. Nothing is released when no version changed.
+
+So **merging to `main` is the approval**: drafts on branches and in pull requests never reach the app. Bump `content.version` (`T bump`) in every change that should reach readers; a change without a bump is published with the next bump of that subject.
+
+The app reads `https://github.com/bekironat/CodingAcademy/releases/latest/download/catalog.json`. Don't create other releases in the repository, or create them with "Set as latest release" off.
+
+### 12.3 What the app does
+
+- Checks the catalog at most once a day, and when you tap Check for Updates in Settings.
+- Uses a pack only when its version is newer than the content bundled in the app, and its `specVersion` and `format` are ones the app reads.
+- With Update Automatically on (the default), PATCH and MINOR updates download on Wi-Fi and apply at the next launch. MAJOR updates always ask, because they can remove units (§8.2).
+- Installing from Settings applies at once. Settings can revert a subject to its previous version, or to the bundled content.
+
+### 12.4 The signing key
+
+The private key is the base64 of 32 raw Ed25519 bytes, stored as the repository secret `CONTENT_SIGNING_KEY` and kept offline by the maintainer. If it is ever lost, generate a new pair, put the new public key in `ContentUpdater.publicKey`, and ship an app update: older builds then stop taking content updates, but keep the content they have.

@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  content:
+    name: Content check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check every subject package
+        run: python3 tools/content/academy_content.py check
+      - name: Build the content packs
+        run: python3 tools/content/academy_content.py pack --out "$RUNNER_TEMP/packs" --base-url https://example.invalid/packs
+
+  swift:
+    name: Tests and app build
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: CodingAcademy
+      # StudyCore and the app use the Markdown engine from the sibling MarkdownViewer repository.
+      - uses: actions/checkout@v4
+        with:
+          repository: bekironat/MarkdownViewer
+          path: MarkdownViewer
+      - name: Toolchain
+        run: xcodebuild -version && swift --version
+      - name: StudyCore tests
+        run: swift test --package-path CodingAcademy/Packages/StudyCore
+      - name: Build the app for the iOS Simulator
+        working-directory: CodingAcademy
+        run: >
+          xcodebuild build -quiet
+          -project CodingAcademy.xcodeproj -scheme CodingAcademy
+          -destination 'generic/platform=iOS Simulator'
+          CODE_SIGNING_ALLOWED=NO

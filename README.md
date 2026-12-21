@@ -135,6 +135,10 @@ Unit IDs are stable across revisions:
 
 Keep anchors when you edit a file and progress carries over. Renaming an interview section's title resets that section's progress. Practice items are identified inside their unit: flashcards by their term, interview questions by their text and exercises by their position, so renaming a term or rewording a question resets only that item's practice history.
 
+### Content updates without an app update
+
+Merging a content change into `main` publishes it: the Publish content workflow packs every subject whose `content.version` changed, signs the catalog and attaches it to a GitHub Release. The app checks that catalog once a day and installs newer content (Settings › Content Updates). Small updates apply at the next launch; big ones that reorganize lessons ask first, and any update can be reverted. Details: [SPEC §12](docs/content-spec/SPEC.md#12-publishing-content-updates).
+
 ## License
 
 Copyright (C) 2026 bekironat

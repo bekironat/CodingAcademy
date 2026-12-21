@@ -11,41 +11,71 @@ enum ContentLoader {
         var outcomes: [String: SkillOutcomes] = [:]
         /// Language ID → its placement quiz source (`placement.md`), for the course planner.
         var placement: [String: String] = [:]
+        /// Language ID → the content version that was loaded.
+        var versions: [String: ContentVersion] = [:]
     }
 
-    private static func url(_ path: String, extension ext: String) -> URL? {
-        Bundle.main.resourceURL?.appendingPathComponent("Content").appendingPathComponent(path + "." + ext)
+    /// Where each file comes from: the app bundle, or a downloaded content pack that is newer
+    /// (see `ContentPackStorage`).
+    struct Source: Sendable {
+        /// Subject ID → the folder of its active pack.
+        var packs: [String: URL] = [:]
+
+        func url(_ path: String, extension ext: String) -> URL? {
+            if let subject = path.split(separator: "/").first, let folder = packs[String(subject)] {
+                return folder.appending(path: ContentPack.fileName(path, extension: ext))
+            }
+            return Bundle.main.resourceURL?.appendingPathComponent("Content").appendingPathComponent(path + "." + ext)
+        }
+
+        func read(_ path: String) -> String? {
+            guard let url = url(path, extension: "md") else { return nil }
+            return try? String(contentsOf: url, encoding: .utf8)
+        }
     }
 
-    private static func read(_ path: String) -> String? {
-        guard let url = url(path, extension: "md") else { return nil }
-        return try? String(contentsOf: url, encoding: .utf8)
-    }
-
-    static func manifest() -> ContentManifest {
-        guard let url = url("languages", extension: "json"), let data = try? Data(contentsOf: url),
-              let manifest = try? ContentManifest.decode(data) else { return .empty }
-        return manifest
+    /// The bundled manifest, with the entries of downloaded packs swapped in.
+    static func manifest() -> (ContentManifest, Source, versions: [String: ContentVersion]) {
+        var manifest = ContentManifest.empty
+        if let url = Bundle.main.resourceURL?.appending(path: "Content/languages.json"),
+           let data = try? Data(contentsOf: url), let decoded = try? ContentManifest.decode(data) {
+            manifest = decoded
+        }
+        var versions: [String: ContentVersion] = [:]
+        for language in manifest.languages {
+            versions[language.id] = ContentPackStorage.bundledVersion(language.id)
+        }
+        var source = Source()
+        for (id, pack) in ContentPackStorage.activePacks() {
+            source.packs[id] = pack.directory
+            versions[id] = pack.version
+            if let index = manifest.languages.firstIndex(where: { $0.id == id }) {
+                manifest.languages[index] = pack.entry
+            } else {
+                manifest.languages.append(pack.entry)
+            }
+        }
+        return (manifest, source, versions)
     }
 
     static func load() async -> Loaded {
-        let manifest = manifest()
+        let (manifest, source, versions) = manifest()
         let jobs = manifest.languages.flatMap { language in
             language.tracks.map { (Track(language: language.id, kind: $0.kind), $0) }
         }
         let contents = await withTaskGroup(of: (Track, TrackContent?).self) { group in
             for (track, file) in jobs {
                 group.addTask(priority: .userInitiated) {
-                    guard let text = read(file.file) else { return (track, nil) }
+                    guard let text = source.read(file.file) else { return (track, nil) }
                     var content = CatalogBuilder.build(text, spec: .spec(for: track))
-                    if let answers = file.answers.flatMap(read) {
+                    if let answers = file.answers.flatMap(source.read) {
                         content.attachAnswers(answers)
                     }
                     // Exercises and card examples are optional: a track without them still loads.
-                    if let exercises = file.exercises.flatMap(read) {
+                    if let exercises = file.exercises.flatMap(source.read) {
                         content.attachExercises(exercises)
                     }
-                    if let examples = file.cardExamples.flatMap(read) {
+                    if let examples = file.cardExamples.flatMap(source.read) {
                         content.attachCardExamples(examples)
                     }
                     return (track, content)
@@ -59,15 +89,15 @@ enum ContentLoader {
         }
         var outcomes: [String: SkillOutcomes] = [:]
         for language in manifest.languages {
-            guard let path = language.outcomes, let url = url(path, extension: "json"),
+            guard let path = language.outcomes, let url = source.url(path, extension: "json"),
                   let data = try? Data(contentsOf: url), let decoded = try? SkillOutcomes.decode(data) else { continue }
             outcomes[language.id] = decoded
         }
         var placement: [String: String] = [:]
         for language in manifest.languages {
-            if let text = language.placement.flatMap(read) { placement[language.id] = text }
+            if let text = language.placement.flatMap(source.read) { placement[language.id] = text }
         }
-        return Loaded(manifest: manifest, contents: contents, outcomes: outcomes, placement: placement)
+        return Loaded(manifest: manifest, contents: contents, outcomes: outcomes, placement: placement, versions: versions)
     }
 }
 

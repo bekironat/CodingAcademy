@@ -65,7 +65,18 @@ final class StudyStore {
 
     func load() async {
         guard !isLoaded else { return }
+        await loadContent()
+    }
+
+    /// Loads the content again, after a content update was installed or reverted.
+    func reloadContent() async {
+        guard isLoaded else { return }
+        await loadContent()
+    }
+
+    private func loadContent() async {
         let loaded = await ContentLoader.load()
+        ContentUpdater.shared.didLoad(loaded.versions)
         manifest = loaded.manifest
         contents = loaded.contents
         outcomes = loaded.outcomes

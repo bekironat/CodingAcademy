@@ -8,7 +8,9 @@ struct SettingsView: View {
     @State private var confirmReset = false
     @State private var notificationsDenied = false
     @State private var confirmDownload = false
+    @State private var confirmMajor: ContentCatalog.Entry?
     private let pack = OfflinePack.shared
+    private let updater = ContentUpdater.shared
 
     var body: some View {
         @Bindable var preferences = preferences
@@ -117,6 +119,8 @@ struct SettingsView: View {
                 Text("Lessons are read with the device's own voices; Siri's voices aren't available to apps. For a more natural voice, download a Premium or Enhanced voice in Settings › Accessibility › Spoken Content › Voices. With Apple Intelligence on, code examples are described in a sentence instead of skipped.")
             }
 
+            contentUpdatesSection
+
             offlineSection
 
             Section {
@@ -150,10 +154,94 @@ struct SettingsView: View {
         } message: {
             Text("These are the Markdown documents on the web that lessons link to, such as READMEs and documentation pages on GitHub. They open from this device when you're offline.")
         }
+        .confirmationDialog("Install \(confirmMajor?.name ?? "") \(confirmMajor?.version ?? "")?",
+                            isPresented: Binding(get: { confirmMajor != nil }, set: { if !$0 { confirmMajor = nil } }),
+                            titleVisibility: .visible, presenting: confirmMajor) { entry in
+            Button("Install Update") { Task { await updater.install(entry) } }
+            Button("Cancel", role: .cancel) {}
+        } message: { _ in
+            Text("This is a big update that reorganizes lessons. Progress on lessons that moved or were removed may reset. You can revert it afterwards.")
+        }
         .confirmationDialog("Reset all progress?", isPresented: $confirmReset, titleVisibility: .visible) {
             Button("Reset Progress", role: .destructive) { store.resetAllProgress() }
         } message: {
             Text("This removes every studied and reviewed mark and every grade on all your devices. It can't be undone.")
+        }
+    }
+
+    private var contentUpdatesSection: some View {
+        @Bindable var updater = updater
+        return Section {
+            Toggle("Update Automatically", isOn: $updater.autoUpdate)
+            ForEach(updater.statuses(for: store.manifest)) { status in
+                contentRow(status)
+            }
+            HStack {
+                Button(updater.isChecking ? "Checking…" : "Check for Updates") {
+                    Task { await updater.check(manifest: store.manifest, userInitiated: true) }
+                }
+                .disabled(updater.isChecking)
+                Spacer()
+                if let checked = updater.lastChecked {
+                    Text("Checked \(checked, format: .relative(presentation: .named))")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            if let message = updater.errorMessage {
+                Text(message)
+                    .font(.caption)
+                    .foregroundStyle(.red)
+            }
+        } header: {
+            Text("Content Updates")
+        } footer: {
+            Text("Lessons are updated from GitHub without a new app version. With automatic updates on, small updates download on Wi-Fi and apply the next time you open the app. Big updates that reorganize lessons always ask first.")
+        }
+    }
+
+    private func contentRow(_ status: ContentUpdater.SubjectStatus) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack {
+                Text(status.name)
+                Spacer()
+                Text(status.current.map { "Version \($0)" } ?? "—")
+                    .foregroundStyle(.secondary)
+                    .monospacedDigit()
+            }
+            if status.appliesOnNextLaunch, let installed = status.installed {
+                Text("Version \(installed) is ready and applies the next time you open the app.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            if let kind = status.update, let entry = status.available {
+                if !entry.changes.isEmpty {
+                    Text(entry.changes.prefix(3).map { "• " + $0 }.joined(separator: "\n"))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                HStack {
+                    if updater.installing.contains(status.id) {
+                        ProgressView().controlSize(.small)
+                        Text("Updating…").font(.caption).foregroundStyle(.secondary)
+                    } else {
+                        Button("Update to \(entry.version)") {
+                            if kind == .major { confirmMajor = entry } else { Task { await updater.install(entry) } }
+                        }
+                        .buttonStyle(.borderless)
+                        Text(entry.bytes.formatted(.byteCount(style: .file)))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+            }
+            if status.canRevert, !updater.installing.contains(status.id) {
+                Button("Revert to Previous Version", role: .destructive) {
+                    Task { await updater.revert(status.id) }
+                }
+                .buttonStyle(.borderless)
+                .font(.caption)
+            }
         }
     }
 

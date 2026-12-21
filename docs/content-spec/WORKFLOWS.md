@@ -49,6 +49,8 @@ alias T='python3 tools/content/academy_content.py'
 
 8. Update the subject tables in `README.md` and `docs/AUTHORING.md`, and commit the package, `languages.json` and the tests together.
 
+9. **Reach readers.** Merging to `main` runs the Publish content workflow, which releases a pack for every subject whose `content.version` changed (SPEC §12). Installed apps pick it up within a day, without an app update.
+
 ---
 
 ## 2. Update a subject for a new release (for example Java 28 → Java 29)

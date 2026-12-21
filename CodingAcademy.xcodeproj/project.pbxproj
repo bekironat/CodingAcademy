@@ -17,6 +17,7 @@
 		2DDE601572BAADFBBE0E7BB0 /* ListenBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27FFDD0FE6DC2407FC7FAD1F /* ListenBar.swift */; };
 		3D2BDF7227D210F34606EACB /* SpotlightIndexer.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAB1D55523049B7F06210C41 /* SpotlightIndexer.swift */; };
 		3D69487690F74D26E288F9C8 /* OfflinePack.swift in Sources */ = {isa = PBXBuildFile; fileRef = 224BC843AB35721CC4230A01 /* OfflinePack.swift */; };
+		44F7CB064364E18DDF5328AB /* ContentUpdater.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9BA10F6CF48815FBF1B88B0 /* ContentUpdater.swift */; };
 		472EEA45FBA8FFD6FD76ECA0 /* Reminders.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D7B3D7C2CF37D7674529E9A /* Reminders.swift */; };
 		4C9595A7A9194331D6A10DD7 /* CoursesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D77C6F9513028F2916F8F5B1 /* CoursesView.swift */; };
 		4DE675D160EC5863416B943A /* ListenController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F3493B7ABA4BCC37D95DFCB /* ListenController.swift */; };
@@ -123,6 +124,7 @@
 		E525F0FAB4475661E7A8616C /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		E79CEED9655D261E626C4635 /* TrackView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackView.swift; sourceTree = "<group>"; };
 		ED23E6FE5679602E54BFD681 /* MarkdownCore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = MarkdownCore; path = ../MarkdownViewer/Packages/MarkdownCore; sourceTree = SOURCE_ROOT; };
+		F9BA10F6CF48815FBF1B88B0 /* ContentUpdater.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentUpdater.swift; sourceTree = "<group>"; };
 		FAB1D55523049B7F06210C41 /* SpotlightIndexer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpotlightIndexer.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -227,6 +229,7 @@
 			children = (
 				CA3E010D3FD3B3C87C3B3781 /* Celebration.swift */,
 				89C688C66E11DC9E4D332600 /* ContentLoader.swift */,
+				F9BA10F6CF48815FBF1B88B0 /* ContentUpdater.swift */,
 				011AB283CD5FC79E6A2AD0B9 /* CourseStore.swift */,
 				6F3493B7ABA4BCC37D95DFCB /* ListenController.swift */,
 				224BC843AB35721CC4230A01 /* OfflinePack.swift */,
@@ -428,6 +431,7 @@
 				EDD7F6FD88116A4FB5512E04 /* Components.swift in Sources */,
 				DE999B1978B705213104A1E4 /* ConceptMapView.swift in Sources */,
 				96FDEC5FD15C00EC044EAD2A /* ContentLoader.swift in Sources */,
+				44F7CB064364E18DDF5328AB /* ContentUpdater.swift in Sources */,
 				B50A22CBE217C360B3CA4125 /* CourseStore.swift in Sources */,
 				4C9595A7A9194331D6A10DD7 /* CoursesView.swift in Sources */,
 				D7C87887551CB15D96B7DD2C /* GradeBar.swift in Sources */,
