@@ -14,8 +14,8 @@ jobs:
     name: Content check
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       - name: Check every subject package
@@ -27,14 +27,16 @@ jobs:
     name: Tests and app build
     runs-on: macos-26
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           path: CodingAcademy
       # StudyCore and the app use the Markdown engine from the sibling MarkdownViewer repository.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           repository: bekironat/MarkdownViewer
           path: MarkdownViewer
+      - name: Use the newest Xcode
+        run: sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
       - name: Toolchain
         run: xcodebuild -version && swift --version
       - name: StudyCore tests
