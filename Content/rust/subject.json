@@ -22,8 +22,8 @@
     "notes": "Every code block compiled and run with Rust 1.97 and 1.100.1."
   },
   "content": {
-    "version": "1.2.0",
-    "updated": "2026-12-18",
+    "version": "1.3.0",
+    "updated": "2026-12-22",
     "reviewed": "2026-12-17",
     "reviewEveryDays": 84
   },
@@ -45,7 +45,8 @@
       "title": "Rust Cheat Sheet"
     },
     "interview": {
-      "title": "Rust Interview Guide"
+      "title": "Rust Interview Guide",
+      "keyPoints": true
     },
     "deepDive": {
       "title": "Rust Deep Dive",

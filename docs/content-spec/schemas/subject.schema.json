@@ -56,7 +56,13 @@
       "properties": {
         "intro": { "$ref": "#/$defs/track" },
         "cheatsheet": { "$ref": "#/$defs/track" },
-        "interview": { "$ref": "#/$defs/track" },
+        "interview": {
+          "type": "object", "required": ["title"], "additionalProperties": false,
+          "properties": {
+            "title": { "type": "string", "minLength": 1 },
+            "keyPoints": { "type": "boolean", "description": "interview-keypoints.md is present (SPEC §7.7)" }
+          }
+        },
         "deepDive": {
           "type": "object", "required": ["title"], "additionalProperties": false,
           "properties": {

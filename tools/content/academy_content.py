@@ -46,7 +46,8 @@ TRACK_FILES = {"intro": "intro.md", "cheatsheet": "cheatsheet.md", "interview": 
                "deepDive": "deep-dive.md"}
 EXTRA_FILES = {"answers": "deep-dive-answers.md", "exercises": "deep-dive-exercises.md",
                "cardExamples": "deep-dive-card-examples.md"}
-PACKAGE_FILES = {"subject.json", "CHANGELOG.md", "ids.lock.json", "outcomes.json", "placement.md",
+KEYPOINTS_FILE = "interview-keypoints.md"
+PACKAGE_FILES = {"subject.json", "CHANGELOG.md", "ids.lock.json", "outcomes.json", "placement.md", KEYPOINTS_FILE,
                  *TRACK_FILES.values(), *EXTRA_FILES.values()}
 WORDS_PER_MINUTE = {"intro": 40, "cheatsheet": 80, "interview": 45, "deepDive": 30}
 COLORS = {"red", "orange", "yellow", "green", "mint", "teal", "cyan", "blue", "indigo", "purple",
@@ -570,6 +571,7 @@ def collect(pkg, meta, report, draft=False):
         dupes = {q for q in ids["interviewQuestions"] if ids["interviewQuestions"].count(q) > 1}
         for q in sorted(dupes):
             report.error("interview.md: duplicate question %s" % q)
+        check_keypoints(pkg / KEYPOINTS_FILE, tracks.get("interview", {}), ids["interviewQuestions"], report)
 
     dd = tracks.get("deepDive", {})
     for key, fname in EXTRA_FILES.items():
@@ -657,6 +659,71 @@ def collect(pkg, meta, report, draft=False):
     for key in ("cards", "interviewQuestions", "exercises", "placement"):
         ids[key] = sorted(set(ids[key]))
     return ids
+
+
+POINT_RE = re.compile(r"^[-*][ \t]+(must|bonus):[ \t]*(.*)$", re.I)
+
+
+def check_keypoints(path, track, question_ids, report):
+    """interview-keypoints.md (SPEC §7.7): every entry names an interview question, every point
+    is `must:` or `bonus:` with text, and each question has at least one must point."""
+    if not track.get("keyPoints"):
+        if path.exists():
+            report.warn("%s exists but tracks.interview.keyPoints is not true" % path.name)
+        return
+    if not path.exists():
+        report.error("%s is missing (tracks.interview.keyPoints is true)" % path.name)
+        return
+    by_slug = {}
+    for qid in question_ids:
+        unit, q = qid.split("#q-", 1)
+        by_slug.setdefault(re.sub(r"-\d+$", "", q), []).append(qid)
+    section, question, points, covered = "", None, [], set()
+
+    def flush():
+        if question is None:
+            return
+        key = slug(question)
+        cands = by_slug.get(key, [])
+        if len(cands) > 1:
+            sec = slug(re.sub(r"^\d+\.\s*", "", section))
+            cands = [c for c in cands if c.split("#q-")[0].endswith("/" + sec)]
+        if len(cands) != 1:
+            report.error("%s: no single interview question matches %r (section %r)" % (path.name, question, section))
+        elif not any(w == "must" for w, _ in points):
+            report.error("%s: %r has no must: point" % (path.name, question))
+        else:
+            if cands[0] in covered:
+                report.error("%s: %r appears twice" % (path.name, question))
+            covered.add(cands[0])
+
+    in_fence = False
+    for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        t = line.strip()
+        if t.startswith("```") or t.startswith("~~~"):
+            in_fence = not in_fence
+            continue
+        if in_fence:
+            continue
+        if t.startswith("### "):
+            flush()
+            question, points = t[4:].strip(), []
+        elif t.startswith("## "):
+            flush()
+            question, points, section = None, [], t[3:].strip()
+        elif t.startswith(("- ", "* ")):
+            m = POINT_RE.match(t)
+            if not m or not m.group(2).split("|")[0].strip():
+                report.error("%s line %d: a point reads `- must: text | phrase; phrase` or `- bonus: …`" % (path.name, n))
+            elif question is None:
+                report.error("%s line %d: point outside a ### question" % (path.name, n))
+            else:
+                points.append((m.group(1).lower(), m.group(2)))
+    flush()
+    left = len(set(question_ids)) - len(covered)
+    if left:
+        report.note("%s: %d of %d questions have no key points yet (answers to them are self-graded)"
+                    % (path.name, left, len(set(question_ids))))
 
 
 def check_outcomes(path, cats, report):
@@ -823,6 +890,8 @@ def manifest_entry(meta):
         for key, fname in EXTRA_FILES.items():
             if t.get(key):
                 item[key] = "%s/%s" % (sid, Path(fname).stem)
+        if kind == "interview" and t.get("keyPoints"):
+            item["keyPoints"] = "%s/%s" % (sid, Path(KEYPOINTS_FILE).stem)
         tracks.append(item)
     entry["tracks"] = tracks
     return entry

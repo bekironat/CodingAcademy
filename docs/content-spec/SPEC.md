@@ -49,6 +49,7 @@ Content/
     deep-dive-card-examples.md    ← required for release, optional in drafts (§7.3)
     placement.md                  ← should · placement quiz for the course planner (§7.4)
     outcomes.json                 ← should · Skills & Career screen (§7.5)
+    interview-keypoints.md        ← optional · key points for mock-interview feedback (§7.7)
 ```
 
 Rules:
@@ -382,6 +383,29 @@ Schema: [schemas/outcomes.schema.json](schemas/outcomes.schema.json). A `summary
 
 Newest first. Each entry heading is `## <version> — <YYYY-MM-DD>`; the newest must equal `content.version`. Say what changed for the reader, and name anything that resets progress.
 
+### 7.7 Interview key points (`interview-keypoints.md`)
+
+Optional. Lists what a good answer to each interview question says, so the app can give feedback on typed or spoken mock-interview answers without a network or a cloud model. Declare it with `"keyPoints": true` on `tracks.interview` in `subject.json`.
+
+```markdown
+# Rust Interview Guide — Key points
+
+## 1. Ownership and moves                ← section heading, label included, as in interview.md
+
+### What is ownership in Rust, and what problem does it solve?   ← the question, exactly
+
+- must: Every value has exactly one owner | one owner; single owner; owner
+- must: The value is dropped when its owner goes out of scope | out of scope; dropped
+- bonus: Applies to any resource through Drop (RAII) | raii; files; locks
+```
+
+- Each question **must** match exactly one interview question. The section heading is only used when two sections share a question text (such as "What does this print, and why?").
+- A point is `- must: <text>` or `- bonus: <text>`, optionally followed by `| phrase; phrase`. The text is what the reader sees in the feedback; the phrases are what counts as making the point. Write phrases in plain words, lowercase; any word form matches (*drop*, *dropped*, *dropping*), small typos match, and up to three words may come between the words of a phrase.
+- Give each question 2–4 `must` points and at most 2 `bonus` points. Each `must` point **should** have 2–5 phrases, including the words people use when they say it out loud.
+- Grading: every `must` point covered suggests **Got It**, at least half suggests **Partly**, otherwise **Missed**. Bonus points never lower a grade. The reader can always change the grade.
+- The model answer should earn Got It. `swift test` grades every model answer against its points and fails when more than five come out as Missed.
+- `check` fails when an entry matches no question, appears twice or has no `must` point, and notes how many questions have no points yet (their answers are self-graded, as before).
+
 ---
 
 ## 8. Identity and progress
@@ -483,6 +507,7 @@ The spec, the tool and the app's parser change together. A change that existing 
 
 - **1** (2026-12-21): first version. Formalises the format the four launch subjects use, and adds `subject.json`, `CHANGELOG.md`, `ids.lock.json` and the generated `languages.json`.
 - **1** (2026-12-21): §12, publishing content updates, added. No package changes.
+- **1** (2026-12-22): §7.7, optional interview key points, added. Packages without the file are unchanged.
 
 ---
 

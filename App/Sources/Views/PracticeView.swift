@@ -431,6 +431,12 @@ struct MockInterviewView: View {
     @State private var deadline = Date.now
     @State private var grades: [String: RecallGrade] = [:]
     @State private var phase = Phase.setup
+    @State private var answer = ""
+    @State private var feedback: [String: AnswerFeedback] = [:]
+    @State private var speech: SpeechStats?
+    @State private var dictation = AnswerDictation()
+
+    private let grader = AnswerGrader()
 
     private enum Phase { case setup, running, done }
 
@@ -455,7 +461,7 @@ struct MockInterviewView: View {
 
     private var setup: some View {
         VStack(alignment: .leading, spacing: 18) {
-            Label("Answer each question out loud, as you would in an interview. When time is up, or when you're done, reveal the model answer and grade yourself.",
+            Label("Answer each question as you would in an interview: type it, or tap the microphone and say it. Then check your answer against the key points, or reveal the model answer and grade yourself.",
                   systemImage: "person.wave.2")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
@@ -496,6 +502,7 @@ struct MockInterviewView: View {
         }
         questions = Array((missed.shuffled() + unseen.shuffled() + known.shuffled()).prefix(questionCount))
         grades = [:]
+        feedback = [:]
         index = 0
         beginQuestion()
         phase = .running
@@ -503,6 +510,10 @@ struct MockInterviewView: View {
 
     private func beginQuestion() {
         isRevealed = false
+        answer = ""
+        speech = nil
+        dictation.reset()
+        dictation.onText = { text in answer = text }
         deadline = .now.addingTimeInterval(TimeInterval(secondsPerQuestion))
     }
 
@@ -527,7 +538,11 @@ struct MockInterviewView: View {
             }
             SourceLink(unitID: question.unitID)
 
+            let points = store.keyPoints[question.id] ?? []
             if isRevealed {
+                if let result = feedback[question.id] {
+                    AnswerFeedbackView(feedback: result, speech: speech)
+                }
                 VStack(alignment: .leading, spacing: 12) {
                     Text("Model answer").font(.caption.weight(.semibold)).foregroundStyle(.secondary).textCase(.uppercase)
                     ForEach(Array(question.answer.enumerated()), id: \.offset) { _, block in
@@ -539,7 +554,8 @@ struct MockInterviewView: View {
                 .background(TrackKind.interview.tint.opacity(0.08), in: RoundedRectangle(cornerRadius: 14))
                 .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(TrackKind.interview.tint.opacity(0.25)))
 
-                GradeBar(title: "How was your answer?", selected: nil) { grade in
+                GradeBar(title: feedback[question.id] == nil ? "How was your answer?" : "Your grade (suggested one filled in)",
+                         selected: feedback[question.id]?.suggested) { grade in
                     store.gradeItem(question.id, unitID: question.unitID, grade, source: .interview)
                     grades[question.id] = grade
                     if index + 1 < questions.count {
@@ -550,18 +566,47 @@ struct MockInterviewView: View {
                     }
                 }
             } else {
-                Button { isRevealed = true } label: {
-                    Label("Reveal Model Answer", systemImage: "eye")
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 4)
+                AnswerInput(text: $answer, dictation: dictation,
+                            hints: points.flatMap(\.phrases))
+                if !points.isEmpty {
+                    Button { check(question, points: points) } label: {
+                        Label("Check My Answer", systemImage: "checklist")
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 4)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .tint(TrackKind.interview.tint)
+                    .disabled(answer.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }
-                .buttonStyle(.borderedProminent)
-                .tint(TrackKind.interview.tint)
+                if points.isEmpty {
+                    revealButton("Reveal Model Answer").buttonStyle(.borderedProminent)
+                } else {
+                    revealButton("Skip Feedback, Show Answer").buttonStyle(.bordered)
+                }
             }
-            Button("End Interview", role: .destructive) { phase = grades.isEmpty ? .setup : .done }
+            Button("End Interview", role: .destructive) {
+                dictation.stop()
+                phase = grades.isEmpty ? .setup : .done
+            }
                 .buttonStyle(.borderless)
                 .font(.subheadline)
         }
+    }
+
+    private func revealButton(_ title: String) -> some View {
+        Button { dictation.stop(); isRevealed = true } label: {
+            Label(title, systemImage: "eye")
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 4)
+        }
+        .tint(TrackKind.interview.tint)
+    }
+
+    private func check(_ question: InterviewQuestion, points: [KeyPoint]) {
+        dictation.stop()
+        feedback[question.id] = grader.grade(answer, points: points)
+        speech = dictation.spokenSeconds > 0 ? SpeechStats(transcript: answer, seconds: dictation.spokenSeconds) : nil
+        isRevealed = true
     }
 
     private var summary: some View {
@@ -569,9 +614,19 @@ struct MockInterviewView: View {
             SessionSummary(title: "Interview done", grades: Array(grades.values)) { phase = .setup }
             ForEach(questions.filter { grades[$0.id] != nil }) { question in
                 if let grade = grades[question.id] {
-                    Label(question.promptText, systemImage: grade.systemImage)
-                        .foregroundStyle(grade.tint)
-                        .font(.subheadline)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Label(question.promptText, systemImage: grade.systemImage)
+                            .foregroundStyle(grade.tint)
+                            .font(.subheadline)
+                        if let missed = feedback[question.id]?.missed.filter({ $0.weight == .must }), !missed.isEmpty {
+                            ForEach(missed, id: \.text) { point in
+                                Text("Missed: \(point.text)")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                                    .padding(.leading, 28)
+                            }
+                        }
+                    }
                 }
             }
             if grades.values.contains(where: { $0 != .got }) {

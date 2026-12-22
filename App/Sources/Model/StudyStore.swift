@@ -38,6 +38,8 @@ final class StudyStore {
     private(set) var allFlashcards: [Flashcard] = []
     /// Questions with model answers from every subject's interview guide.
     private(set) var allInterviewQuestions: [InterviewQuestion] = []
+    /// Interview question ID → key points for grading typed or spoken mock-interview answers.
+    private(set) var keyPoints: [String: [KeyPoint]] = [:]
     /// Term links, concept graphs and the search index, built after the content loads.
     private(set) var aids = LearningAids()
     /// Subject ID → its placement quiz, for the course planner.
@@ -80,6 +82,7 @@ final class StudyStore {
         manifest = loaded.manifest
         contents = loaded.contents
         outcomes = loaded.outcomes
+        keyPoints = loaded.keyPoints
         catalog = Catalog(tracks: manifest.languages.flatMap(\.trackList).compactMap { contents[$0]?.catalog })
         let catalog = catalog
         placementBanks = loaded.placement.reduce(into: [:]) { banks, entry in

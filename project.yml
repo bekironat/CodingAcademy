@@ -60,6 +60,8 @@ targets:
         UIApplicationSupportsIndirectInputEvents: true
         UIBackgroundModes: [remote-notification, audio]
         NSSupportsLiveActivities: true
+        NSMicrophoneUsageDescription: Coding Academy listens while you answer a mock interview question out loud. Audio stays on this device and isn't saved.
+        NSSpeechRecognitionUsageDescription: Your spoken interview answers are turned into text on this device so they can be checked against the key points.
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
           - UIInterfaceOrientationLandscapeLeft

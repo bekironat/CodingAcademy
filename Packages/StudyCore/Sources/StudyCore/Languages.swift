@@ -62,15 +62,18 @@ public struct LanguageInfo: Codable, Sendable, Hashable, Identifiable {
         public var exercises: String?
         /// Optional code and diagram examples for the track's flashcards (see `CardExampleSet`).
         public var cardExamples: String?
+        /// Optional key points for grading mock-interview answers (see `KeyPointSet`).
+        public var keyPoints: String?
 
         public init(kind: TrackKind, file: String, title: String, answers: String? = nil,
-                    exercises: String? = nil, cardExamples: String? = nil) {
+                    exercises: String? = nil, cardExamples: String? = nil, keyPoints: String? = nil) {
             self.kind = kind
             self.file = file
             self.title = title
             self.answers = answers
             self.exercises = exercises
             self.cardExamples = cardExamples
+            self.keyPoints = keyPoints
         }
     }
 

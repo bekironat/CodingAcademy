@@ -13,6 +13,8 @@ enum ContentLoader {
         var placement: [String: String] = [:]
         /// Language ID → the content version that was loaded.
         var versions: [String: ContentVersion] = [:]
+        /// Interview question ID → its key points, for grading mock-interview answers.
+        var keyPoints: [String: [KeyPoint]] = [:]
     }
 
     /// Where each file comes from: the app bundle, or a downloaded content pack that is newer
@@ -97,7 +99,16 @@ enum ContentLoader {
         for language in manifest.languages {
             if let text = language.placement.flatMap(source.read) { placement[language.id] = text }
         }
-        return Loaded(manifest: manifest, contents: contents, outcomes: outcomes, placement: placement, versions: versions)
+        var keyPoints: [String: [KeyPoint]] = [:]
+        for language in manifest.languages {
+            let track = Track(language: language.id, kind: .interview)
+            guard let file = language.file(for: .interview), let text = file.keyPoints.flatMap(source.read),
+                  let content = contents[track] else { continue }
+            let built = KeyPointSet.build(text, questions: content.interviewQuestions, units: content.catalog.units)
+            keyPoints.merge(built.points) { a, _ in a }
+        }
+        return Loaded(manifest: manifest, contents: contents, outcomes: outcomes, placement: placement, versions: versions,
+                      keyPoints: keyPoints)
     }
 }
 

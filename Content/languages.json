@@ -28,7 +28,8 @@
         {
           "kind": "interview",
           "file": "rust/interview",
-          "title": "Rust Interview Guide"
+          "title": "Rust Interview Guide",
+          "keyPoints": "rust/interview-keypoints"
         },
         {
           "kind": "deepDive",

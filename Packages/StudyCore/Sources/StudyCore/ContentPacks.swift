@@ -80,7 +80,8 @@ public enum ContentPackError: LocalizedError, Equatable {
 public struct ContentCatalog: Codable, Sendable, Hashable {
     /// The catalog and pack format this app reads (`PACK_FORMAT` in the content tool).
     public static let supportedFormat = 1
-    /// The newest content spec this app understands (`specVersion` in `subject.json`).
+    /// The newest content spec this app understands (`specVersion` in `subject.json`). Optional
+    /// files added later (such as `interview-keypoints.md`) don't raise it: older apps ignore them.
     public static let supportedSpecVersion = 1
 
     public var format: Int
@@ -224,7 +225,7 @@ public struct ContentPack: Codable, Sendable {
         var names: [String] = []
         for track in entry.tracks {
             names.append(track.file)
-            names += [track.answers, track.exercises, track.cardExamples].compactMap { $0 }
+            names += [track.answers, track.exercises, track.cardExamples, track.keyPoints].compactMap { $0 }
         }
         let markdown = names + [entry.placement].compactMap { $0 }
         return markdown.map { Self.fileName($0, extension: "md") }
