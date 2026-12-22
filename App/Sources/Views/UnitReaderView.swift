@@ -174,9 +174,9 @@ struct UnitReaderView: View {
                 Button { preferences.decreaseText() } label: { Label("Smaller Text", systemImage: "textformat.size.smaller") }
                 Button { preferences.increaseText() } label: { Label("Larger Text", systemImage: "textformat.size.larger") }
                 #endif
-                @Bindable var preferences = preferences
-                Toggle(isOn: $preferences.wrapCode) { Label("Wrap Code", systemImage: "text.word.spacing") }
-                Toggle(isOn: $preferences.showLineNumbers) { Label("Line Numbers", systemImage: "list.number") }
+                @Bindable var settings = preferences
+                Toggle(isOn: $settings.wrapCode) { Label("Wrap Code", systemImage: "text.word.spacing") }
+                Toggle(isOn: $settings.showLineNumbers) { Label("Line Numbers", systemImage: "list.number") }
             } label: {
                 Label("Display", systemImage: "textformat.size")
             }
