@@ -13,15 +13,15 @@ struct SettingsView: View {
     private let updater = ContentUpdater.shared
 
     var body: some View {
-        @Bindable var preferences = preferences
+        @Bindable var settings = preferences
         let plan = preferences.plan
         Form {
             Section {
-                Stepper(value: $preferences.plan.dailyMinutes, in: 15...240, step: 15) {
+                Stepper(value: $settings.plan.dailyMinutes, in: 15...240, step: 15) {
                     LabeledContent("Daily goal", value: formatMinutes(plan.dailyMinutes))
                 }
                 if store.languages.count > 1 {
-                    Picker("Study", selection: $preferences.plan.language) {
+                    Picker("Study", selection: $settings.plan.language) {
                         ForEach(store.subjectGroups) { group in
                             Section(group.category.title) {
                                 ForEach(group.subjects) { language in
@@ -31,7 +31,7 @@ struct SettingsView: View {
                         }
                     }
                 }
-                Toggle("Finish the introduction first", isOn: $preferences.plan.introFirst)
+                Toggle("Finish the introduction first", isOn: $settings.plan.introFirst)
                 ForEach(TrackKind.scheduled) { kind in
                     VStack(alignment: .leading, spacing: 4) {
                         HStack {
@@ -47,12 +47,12 @@ struct SettingsView: View {
                             .tint(kind.tint)
                     }
                 }
-                Stepper(value: $preferences.plan.streakMinimumMinutes, in: 5...60, step: 5) {
+                Stepper(value: $settings.plan.streakMinimumMinutes, in: 5...60, step: 5) {
                     LabeledContent("Keeps the streak", value: formatMinutes(plan.streakMinimumMinutes))
                 }
-                Toggle("Spaced reviews", isOn: $preferences.plan.reviewsEnabled)
+                Toggle("Spaced reviews", isOn: $settings.plan.reviewsEnabled)
                 if plan.reviewsEnabled {
-                    Stepper(value: $preferences.plan.reviewMinutes, in: 5...30, step: 5) {
+                    Stepper(value: $settings.plan.reviewMinutes, in: 5...30, step: 5) {
                         LabeledContent("Review time", value: formatMinutes(plan.reviewMinutes))
                     }
                 }
@@ -63,12 +63,12 @@ struct SettingsView: View {
             }
 
             Section {
-                Toggle("Daily reminder", isOn: $preferences.remindersEnabled)
+                Toggle("Daily reminder", isOn: $settings.remindersEnabled)
                 if preferences.remindersEnabled {
-                    DatePicker("Time", selection: $preferences.reminderTime, displayedComponents: .hourAndMinute)
-                    Toggle("Streak reminder", isOn: $preferences.streakReminderEnabled)
+                    DatePicker("Time", selection: $settings.reminderTime, displayedComponents: .hourAndMinute)
+                    Toggle("Streak reminder", isOn: $settings.streakReminderEnabled)
                     if preferences.streakReminderEnabled {
-                        DatePicker("Streak reminder time", selection: $preferences.streakReminderTime, displayedComponents: .hourAndMinute)
+                        DatePicker("Streak reminder time", selection: $settings.streakReminderTime, displayedComponents: .hourAndMinute)
                     }
                 }
                 if notificationsDenied {
@@ -100,18 +100,18 @@ struct SettingsView: View {
                     .buttonStyle(.borderless)
                 }
                 #endif
-                Toggle("Wrap code", isOn: $preferences.wrapCode)
-                Toggle("Line numbers in code", isOn: $preferences.showLineNumbers)
+                Toggle("Wrap code", isOn: $settings.wrapCode)
+                Toggle("Line numbers in code", isOn: $settings.showLineNumbers)
             }
 
             Section {
-                Picker("Voice", selection: $preferences.voiceIdentifier) {
+                Picker("Voice", selection: $settings.voiceIdentifier) {
                     Text("Best Available").tag(String?.none)
                     ForEach(ListenController.voices, id: \.identifier) { voice in
                         Text(Self.voiceName(voice)).tag(Optional(voice.identifier))
                     }
                 }
-                Toggle("Describe code aloud", isOn: $preferences.describeCodeAloud)
+                Toggle("Describe code aloud", isOn: $settings.describeCodeAloud)
                     .disabled(!TutorAvailability.isAvailable)
             } header: {
                 Text("Listen")
@@ -170,9 +170,9 @@ struct SettingsView: View {
     }
 
     private var contentUpdatesSection: some View {
-        @Bindable var updater = updater
+        @Bindable var bindableUpdater = updater
         return Section {
-            Toggle("Update Automatically", isOn: $updater.autoUpdate)
+            Toggle("Update Automatically", isOn: $bindableUpdater.autoUpdate)
             ForEach(updater.statuses(for: store.manifest)) { status in
                 contentRow(status)
             }

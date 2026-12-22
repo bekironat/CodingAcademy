@@ -42,7 +42,7 @@ struct PracticeSections: View {
     @Environment(StudyStore.self) private var store
 
     var body: some View {
-        @Bindable var store = store
+        @Bindable var bindableStore = store
         let counts = store.cardCounts
         let exercises = store.studiedExercises
         let cardDetail = counts.due + counts.new == 0
@@ -67,7 +67,7 @@ struct PracticeSections: View {
                 }
                 .disabled(exercises.isEmpty)
                 if store.languages.count > 1 {
-                    Toggle("All Subjects", isOn: $store.practiceAllSubjects)
+                    Toggle("All Subjects", isOn: $bindableStore.practiceAllSubjects)
                 }
             } header: {
                 Text("Practice")
@@ -79,7 +79,7 @@ struct PracticeSections: View {
         } else {
             if store.languages.count > 1 {
                 Section {
-                    Picker("Practice", selection: $store.practiceAllSubjects) {
+                    Picker("Practice", selection: $bindableStore.practiceAllSubjects) {
                         Text(store.language?.name ?? "Current Subject").tag(false)
                         Text("All Subjects").tag(true)
                     }

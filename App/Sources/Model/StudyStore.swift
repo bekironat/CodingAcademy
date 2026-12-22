@@ -95,9 +95,9 @@ final class StudyStore {
         OfflinePack.shared.configure(urls: tracks.flatMap { contents[$0]?.referencedDocuments ?? [] })
         isLoaded = true
         refresh()
-        let contents = contents, manifest = manifest
-        aids = await Task.detached(priority: .userInitiated) { LearningAids.build(contents, manifest: manifest) }.value
-        SpotlightIndexer.index(catalog: catalog, manifest: manifest, contents: contents)
+        let loadedContents = contents, loadedManifest = manifest
+        aids = await Task.detached(priority: .userInitiated) { LearningAids.build(loadedContents, manifest: loadedManifest) }.value
+        SpotlightIndexer.index(catalog: catalog, manifest: loadedManifest, contents: loadedContents)
     }
 
     // MARK: Languages
