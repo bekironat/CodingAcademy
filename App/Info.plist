@@ -33,6 +33,10 @@
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>LSApplicationCategoryType</key>
 	<string>public.app-category.education</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Coding Academy listens while you answer a mock interview question out loud. Audio stays on this device and isn't saved.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Your spoken interview answers are turned into text on this device so they can be checked against the key points.</string>
 	<key>NSSupportsLiveActivities</key>
 	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
