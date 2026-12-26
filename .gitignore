@@ -8,3 +8,4 @@ Packages/StudyCore/.build/
 .swiftpm/
 *.xcarchive
 DerivedData/
+__pycache__/

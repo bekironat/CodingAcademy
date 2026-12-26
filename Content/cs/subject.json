@@ -42,9 +42,9 @@
       "category": "community"
     },
     {
-      "name": "Communications of the ACM",
+      "name": "MIT News: Computer science",
       "kind": "rss",
-      "url": "https://cacm.acm.org/feed/",
+      "url": "https://news.mit.edu/rss/topic/computers",
       "category": "community"
     }
   ],
