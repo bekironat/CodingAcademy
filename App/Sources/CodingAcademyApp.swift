@@ -70,6 +70,8 @@ enum AppRoute: Hashable {
     case conceptMap
     case skills
     case course(String)
+    /// News for one subject, or for all of them.
+    case news(String?)
 
     var unit: UnitRoute? {
         if case .unit(let route) = self { route } else { nil }
@@ -110,6 +112,7 @@ struct RootView: View {
             await store.load()
             ContentUpdater.shared.reloadContent = { [store] in await store.reloadContent() }
             await ContentUpdater.shared.checkIfDue(manifest: store.manifest)
+            await NewsStore.shared.refresh(store.languages.map(\.id))
         }
         .onChange(of: records) { _, newValue in store.update(records: newValue) }
         .onChange(of: recalls) { _, newValue in store.update(recalls: newValue) }
@@ -123,7 +126,10 @@ struct RootView: View {
             if phase == .active {
                 store.checkDay()
                 if store.isLoaded {
-                    Task { await ContentUpdater.shared.checkIfDue(manifest: store.manifest) }
+                    Task {
+                        await ContentUpdater.shared.checkIfDue(manifest: store.manifest)
+                        await NewsStore.shared.refresh(store.languages.map(\.id))
+                    }
                 }
             }
         }
@@ -315,6 +321,7 @@ extension View {
                 case .conceptMap: ConceptMapView()
                 case .skills: SkillsView()
                 case .course(let id): CourseDetailView(courseID: id)
+                case .news(let subject): NewsView(subject: subject)
                 }
             }
             .environment(\.unitNavigator, UnitNavigator(path: path))

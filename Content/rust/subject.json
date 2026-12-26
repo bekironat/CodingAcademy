@@ -37,6 +37,32 @@
       "url": "https://blog.rust-lang.org/"
     }
   ],
+  "news": [
+    {
+      "name": "Rust Blog",
+      "kind": "atom",
+      "url": "https://blog.rust-lang.org/feed.xml",
+      "category": "official"
+    },
+    {
+      "name": "Inside Rust",
+      "kind": "atom",
+      "url": "https://blog.rust-lang.org/inside-rust/feed.xml",
+      "category": "official"
+    },
+    {
+      "name": "Rust releases",
+      "kind": "githubReleases",
+      "repo": "rust-lang/rust",
+      "category": "release"
+    },
+    {
+      "name": "This Week in Rust",
+      "kind": "atom",
+      "url": "https://this-week-in-rust.org/atom.xml",
+      "category": "community"
+    }
+  ],
   "tracks": {
     "intro": {
       "title": "Rust from Zero"

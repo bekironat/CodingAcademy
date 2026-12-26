@@ -25,6 +25,8 @@ struct TodayView: View {
                 Section { skillsLink }
             }
 
+            TodayNewsSection()
+
             TodayCoursesSection()
 
             #if os(iOS)

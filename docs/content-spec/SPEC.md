@@ -115,6 +115,7 @@ The single source of truth for a subject's metadata. Schema: [schemas/subject.sc
 | `content.reviewed` | should | Date of the last full correctness review. |
 | `content.reviewEveryDays` | should | How often to re-check against new releases. Match the target's release cycle (Rust: 84, six-monthly languages: 180, slow topics: 365). `status` shows when it is due. |
 | `releaseNotes` | should | Where new releases are announced. `status` lists them so updates are not missed. |
+| `news` | should | Feeds for the subject's News (§13): `{ "name", "kind": "rss" \| "atom" \| "githubReleases", "url" or "repo", "category": "official" \| "release" \| "community" }`. |
 | `tracks.<kind>.title` | must | Full title of each of the four tracks. |
 | `tracks.deepDive.answers` / `exercises` / `cardExamples` | must for release | `true` when the matching file exists. Only valid on `deepDive`. |
 | `outcomes` | should | `"outcomes.json"`. |
@@ -483,6 +484,7 @@ The spec, the tool and the app's parser change together. A change that existing 
 
 - **1** (2026-12-21): first version. Formalises the format the four launch subjects use, and adds `subject.json`, `CHANGELOG.md`, `ids.lock.json` and the generated `languages.json`.
 - **1** (2026-12-21): §12, publishing content updates, added. No package changes.
+- **1** (2026-12-26): §13, news, and the optional `news` key in `subject.json` added. No package changes.
 
 ---
 
@@ -517,3 +519,35 @@ The app reads `https://github.com/bekironat/CodingAcademy/releases/latest/downlo
 ### 12.4 The signing key
 
 The private key is the base64 of 32 raw Ed25519 bytes, stored as the repository secret `CONTENT_SIGNING_KEY` and kept offline by the maintainer. If it is ever lost, generate a new pair, put the new public key in `ContentUpdater.publicKey`, and ship an app update: older builds then stop taking content updates, but keep the content they have.
+
+---
+
+## 13. News
+
+Each subject can list news sources under `news` in `subject.json`: its official blog, its release page and a few well-known community sites. Prefer official sources; add a community source only when it is long-running, free to read and about the subject itself.
+
+```json
+"news": [
+  { "name": "Rust Blog", "kind": "atom", "url": "https://blog.rust-lang.org/feed.xml", "category": "official" },
+  { "name": "Rust releases", "kind": "githubReleases", "repo": "rust-lang/rust", "category": "release" },
+  { "name": "This Week in Rust", "kind": "atom", "url": "https://this-week-in-rust.org/atom.xml", "category": "community" }
+]
+```
+
+### 13.1 How it is collected
+
+The **Collect news** workflow (`.github/workflows/news.yml`) runs `tools/news/collect_news.py` once a day and uploads one `<id>.json` per subject to the `news` GitHub Release (never marked latest, so it doesn't affect content updates). It keeps the 40 newest items of the last 90 days, at most 15 per source, skips GitHub pre-releases and drafts, and keeps a failing source's items from the day before. Run it by hand with "Run workflow", or locally with `python3 tools/news/collect_news.py --out build/news`.
+
+### 13.2 The news file
+
+```json
+{ "format": 1, "subject": "rust", "updated": "2026-12-26T05:17:00Z",
+  "items": [ { "id": "3f2a…", "title": "Announcing Rust 1.93.0", "link": "https://blog.rust-lang.org/…",
+               "source": "Rust Blog", "kind": "post", "date": "2026-12-20T00:00:00Z", "excerpt": "…" } ] }
+```
+
+`kind` is `release`, `post` (official) or `community`. `excerpt` is plain text of at most 300 characters: the app links to the article and never copies it. The app ignores items with a non-https link, an unknown kind or a date over 90 days old.
+
+### 13.3 What the app does
+
+Today shows *What's New in <subject>* for today's subject: the three newest items, with a release from the last 14 days first, and a link to the full list. News has every item, filtered by kind and subject, and marks items you haven't opened. The app checks for new news at launch and when it comes back to the foreground, at most every four hours, and keeps the last news for offline use.

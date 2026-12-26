@@ -38,6 +38,26 @@
       "url": "https://github.com/dotnet/core/tree/main/release-notes"
     }
   ],
+  "news": [
+    {
+      "name": ".NET Blog",
+      "kind": "rss",
+      "url": "https://devblogs.microsoft.com/dotnet/feed/",
+      "category": "official"
+    },
+    {
+      "name": ".NET releases",
+      "kind": "githubReleases",
+      "repo": "dotnet/core",
+      "category": "release"
+    },
+    {
+      "name": "The Morning Brew",
+      "kind": "rss",
+      "url": "https://blog.cwa.me.uk/feed/",
+      "category": "community"
+    }
+  ],
   "tracks": {
     "intro": {
       "title": "C# from Zero"

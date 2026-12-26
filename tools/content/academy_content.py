@@ -479,6 +479,21 @@ def check_subject_json(meta, report, folder_name=None):
     for i, src in enumerate(meta.get("releaseNotes", [])):
         if not isinstance(src, dict) or not str(src.get("url", "")).startswith("https://"):
             report.error("subject.json: releaseNotes[%d] needs a title and an https url" % i)
+    for i, src in enumerate(meta.get("news", [])):
+        where = "subject.json: news[%d]" % i
+        if not isinstance(src, dict) or not str(src.get("name", "")).strip():
+            report.error(where + " needs a name")
+            continue
+        if src.get("category") not in ("official", "release", "community"):
+            report.error(where + ": category is official, release or community")
+        if src.get("kind") in ("rss", "atom"):
+            if not str(src.get("url", "")).startswith("https://"):
+                report.error(where + ": an %s source needs an https url" % src["kind"])
+        elif src.get("kind") == "githubReleases":
+            if not re.match(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$", str(src.get("repo", ""))):
+                report.error(where + ": a githubReleases source needs repo: owner/name")
+        else:
+            report.error(where + ": kind is rss, atom or githubReleases")
     lint = meta.get("lint", {})
     if not isinstance(lint, dict) or any(code not in LINT_CODES for code in lint.get("skip", [])):
         report.error("subject.json: lint.skip may list only " + ", ".join(sorted(LINT_CODES)))

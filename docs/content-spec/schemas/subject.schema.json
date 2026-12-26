@@ -49,6 +49,20 @@
         "properties": { "title": { "type": "string" }, "url": { "type": "string", "pattern": "^https://" } }
       }
     },
+    "news": {
+      "description": "Feeds the daily news collector reads (SPEC §3, tools/news). Not shipped in content packs.",
+      "type": "array",
+      "items": {
+        "type": "object", "required": ["name", "kind", "category"], "additionalProperties": false,
+        "properties": {
+          "name": { "type": "string" },
+          "kind": { "enum": ["rss", "atom", "githubReleases"] },
+          "url": { "type": "string", "pattern": "^https://" },
+          "repo": { "type": "string", "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$" },
+          "category": { "enum": ["official", "release", "community"] }
+        }
+      }
+    },
     "tracks": {
       "type": "object",
       "required": ["intro", "cheatsheet", "interview", "deepDive"],

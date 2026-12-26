@@ -1,0 +1,47 @@
+name: Collect news
+
+# Once a day, reads every subject's news sources (the `news` key in Content/<id>/subject.json)
+# and uploads one small news/<id>.json per subject to the `news` GitHub Release, which the app
+# reads. See docs/content-spec/SPEC.md §13.
+on:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: news
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    name: Collect news
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Create the news release if it's missing
+        run: |
+          if ! gh release view news >/dev/null 2>&1; then
+            gh release create news --title "News feeds" --latest=false \
+              --notes "Daily news for each subject, collected by the Collect news workflow. Not a content release."
+          fi
+
+      - name: Download the previous news
+        run: |
+          mkdir -p build/previous
+          gh release download news --dir build/previous --pattern "*.json" || true
+
+      - name: Collect
+        run: python3 tools/news/collect_news.py --out build/news --previous build/previous
+
+      - name: Upload
+        run: gh release upload news build/news/*.json --clobber

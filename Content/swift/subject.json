@@ -36,6 +36,32 @@
       "url": "https://github.com/swiftlang/swift-evolution"
     }
   ],
+  "news": [
+    {
+      "name": "Swift.org",
+      "kind": "atom",
+      "url": "https://www.swift.org/atom.xml",
+      "category": "official"
+    },
+    {
+      "name": "Swift releases",
+      "kind": "githubReleases",
+      "repo": "swiftlang/swift",
+      "category": "release"
+    },
+    {
+      "name": "Swift Forums announcements",
+      "kind": "rss",
+      "url": "https://forums.swift.org/c/announcements/5.rss",
+      "category": "official"
+    },
+    {
+      "name": "Hacking with Swift",
+      "kind": "rss",
+      "url": "https://www.hackingwithswift.com/articles/rss",
+      "category": "community"
+    }
+  ],
   "tracks": {
     "intro": {
       "title": "Swift from Zero"

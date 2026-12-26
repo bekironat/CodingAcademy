@@ -34,6 +34,20 @@
       "url": "https://docs.python.org/3/whatsnew/"
     }
   ],
+  "news": [
+    {
+      "name": "Quanta Magazine: Computer Science",
+      "kind": "rss",
+      "url": "https://www.quantamagazine.org/computer-science/feed/",
+      "category": "community"
+    },
+    {
+      "name": "Communications of the ACM",
+      "kind": "rss",
+      "url": "https://cacm.acm.org/feed/",
+      "category": "community"
+    }
+  ],
   "tracks": {
     "intro": {
       "title": "CS Fundamentals from Zero"
