@@ -20,8 +20,8 @@ extension TodayView {
                                 .frame(width: min(400, max(300, proxy.size.width * 0.34)))
                         }
                     } else {
-                        sideColumn
                         planColumn(plan)
+                        sideColumn
                     }
                 }
                 .padding(20)
@@ -36,6 +36,7 @@ extension TodayView {
         let layout = isWide ? AnyLayout(HStackLayout(spacing: 24)) : AnyLayout(VStackLayout(alignment: .leading, spacing: 14))
         return layout {
             header(plan)
+                .padding(.leading, 6) // the ring's stroke extends past its frame
             if let next, let unit = store.catalog.unit(next.unitID) {
                 VStack(alignment: isWide ? .trailing : .leading, spacing: 8) {
                     VStack(alignment: isWide ? .trailing : .leading, spacing: 2) {
@@ -146,6 +147,10 @@ private struct DashboardNewsCard: View {
                             openURL(item.link)
                         } label: {
                             NewsRow(item: item, unread: !news.isRead(item))
+                                // One line for source and date; the title sets its own limit.
+                                .lineLimit(1)
+                                .truncationMode(.middle)
+                                .fixedSize(horizontal: false, vertical: true)
                                 .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
@@ -195,6 +200,7 @@ private struct DashboardCard<Content: View>: View {
                         .foregroundStyle(.secondary)
                 }
             }
+            .padding(.bottom, 4)
             content
             if let footer, !footer.isEmpty {
                 Text(footer)
