@@ -3,74 +3,18 @@ import SwiftUI
 
 struct TodayView: View {
     var onSelectTab: (AppTab) -> Void
-    @Environment(StudyStore.self) private var store
+    @Environment(StudyStore.self) var store
+    @Environment(\.unitNavigator) var navigator
     @Environment(Preferences.self) private var preferences
     private let session = StudySession.shared
 
     var body: some View {
-        let plan = store.todayPlan
-        List {
-            Section {
-                header(plan)
-            }
-            .listRowSeparator(.hidden)
-
-            if plan.isComplete {
-                Section {
-                    completeBanner
-                }
-            }
-
-            if !store.skills.isEmpty {
-                Section { skillsLink }
-            }
-
-            TodayNewsSection()
-
-            TodayCoursesSection()
-
-            #if os(iOS)
-            if session.isAvailable, !plan.isComplete, !plan.items.isEmpty {
-                Section {
-                    Button {
-                        withAnimation { session.isActive ? session.end() : session.start() }
-                    } label: {
-                        Label(session.isActive ? "End Study Session" : "Start Study Session",
-                              systemImage: session.isActive ? "stop.circle" : "play.circle.fill")
-                    }
-                } footer: {
-                    Text(session.isActive
-                         ? "Your session is on the Lock Screen and in the Dynamic Island. It ends by itself when today's plan is done."
-                         : "Shows the current lesson and the minutes left on the Lock Screen and in the Dynamic Island.")
-                }
-            }
+        Group {
+            #if os(macOS)
+            dashboard
+            #else
+            list
             #endif
-
-            ForEach(TrackKind.scheduled) { kind in
-                planSection(kind.title, footer: footer(for: kind), items: plan.items(kind, .learn), tint: kind.tint)
-            }
-            planSection("Review", footer: "Recall each one from memory first, then check and grade yourself. Got It moves it to a longer interval (1, 4, 10, 25, 60 days), Partly repeats it, Missed brings it back tomorrow. Deep-dive lectures join when you grade their answers Partly or Missed.",
-                        items: plan.items.filter { $0.kind == .review }, tint: .teal)
-
-            #if os(iOS)
-            PracticeSections(compact: true)
-            #endif
-
-            if !plan.extras.isEmpty {
-                Section("Also Done Today") {
-                    ForEach(plan.extras) { item in
-                        row(item, tint: item.kind == .review ? .teal : item.track.tint)
-                    }
-                }
-            }
-
-            if store.catalog.tracks.isEmpty {
-                ContentUnavailableView("Study Content Missing", systemImage: "exclamationmark.triangle",
-                                       description: Text("The bundled Markdown files couldn't be read."))
-            } else if plan.items.isEmpty {
-                ContentUnavailableView("Everything Studied", systemImage: "checkmark.seal",
-                                       description: Text("You've finished every \(store.language?.name ?? "") track. Reviews will keep showing up here when they're due."))
-            }
         }
         .navigationTitle(store.languages.count > 1 ? "Today" : store.language.map { "Today · \($0.name)" } ?? "Today")
         .toolbar {
@@ -88,7 +32,86 @@ struct TodayView: View {
         #endif
     }
 
-    private func header(_ plan: DayPlan) -> some View {
+    #if os(iOS)
+    private var list: some View {
+        let plan = store.todayPlan
+        return List {
+            Section {
+                header(plan)
+            }
+            .listRowSeparator(.hidden)
+
+            if plan.isComplete {
+                Section {
+                    completeBanner
+                }
+            }
+
+            if !store.skills.isEmpty {
+                Section {
+                    NavigationLink(value: AppRoute.skills) { skillsLabel }
+                }
+            }
+
+            TodayNewsSection()
+
+            TodayCoursesSection()
+
+            if session.isAvailable, !plan.isComplete, !plan.items.isEmpty {
+                Section {
+                    Button {
+                        withAnimation { session.isActive ? session.end() : session.start() }
+                    } label: {
+                        Label(session.isActive ? "End Study Session" : "Start Study Session",
+                              systemImage: session.isActive ? "stop.circle" : "play.circle.fill")
+                    }
+                } footer: {
+                    Text(session.isActive
+                         ? "Your session is on the Lock Screen and in the Dynamic Island. It ends by itself when today's plan is done."
+                         : "Shows the current lesson and the minutes left on the Lock Screen and in the Dynamic Island.")
+                }
+            }
+
+            ForEach(TrackKind.scheduled) { kind in
+                planSection(kind.title, footer: footer(for: kind), items: plan.items(kind, .learn), tint: kind.tint)
+            }
+            planSection("Review", footer: reviewFooter,
+                        items: plan.items.filter { $0.kind == .review }, tint: .teal)
+
+            PracticeSections(compact: true)
+
+            if !plan.extras.isEmpty {
+                Section("Also Done Today") {
+                    ForEach(plan.extras) { item in
+                        row(item, tint: item.kind == .review ? .teal : item.track.tint)
+                    }
+                }
+            }
+
+            if store.catalog.tracks.isEmpty {
+                contentMissing
+            } else if plan.items.isEmpty {
+                everythingStudied
+            }
+        }
+    }
+    #endif
+
+    var reviewFooter: String {
+        "Recall each one from memory first, then check and grade yourself. Got It moves it to a longer interval (1, 4, 10, 25, 60 days), Partly repeats it, Missed brings it back tomorrow. Deep-dive lectures join when you grade their answers Partly or Missed."
+    }
+
+    var contentMissing: some View {
+        ContentUnavailableView("Study Content Missing", systemImage: "exclamationmark.triangle",
+                               description: Text("The bundled Markdown files couldn't be read."))
+    }
+
+    var everythingStudied: some View {
+        ContentUnavailableView("Everything Studied", systemImage: "checkmark.seal",
+                               description: Text("You've finished every \(store.language?.name ?? "") track. Reviews will keep showing up here when they're due."))
+    }
+
+    func header(_ plan: DayPlan) -> some View {
         HStack(spacing: 18) {
             ZStack {
                 ProgressRing(progress: plan.progress, lineWidth: 11, tint: plan.isComplete ? .green : .accentColor)
@@ -130,31 +153,29 @@ struct TodayView: View {
         store.streakStatus.todayCounts ? 1 : min(1, Double(plan.doneMinutes) / Double(streakMinimum(plan)))
     }
 
-    private var skillsLink: some View {
+    var skillsLabel: some View {
         let unlocked = store.skills.filter(\.isUnlocked).count
         let next = store.skills.filter { !$0.isUnlocked }.max { $0.fraction < $1.fraction }
-        return NavigationLink(value: AppRoute.skills) {
-            HStack(spacing: 12) {
-                Image(systemName: "wrench.and.screwdriver.fill")
-                    .foregroundStyle(.white)
-                    .frame(width: 34, height: 34)
-                    .background(Color.purple.gradient, in: RoundedRectangle(cornerRadius: 8))
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Skills & Career").font(.subheadline.weight(.semibold))
-                    if let next {
-                        Text("Next: \(next.skill.headline)")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                            .lineLimit(1)
-                    } else {
-                        Text("\(unlocked) skills unlocked").font(.caption).foregroundStyle(.secondary)
-                    }
+        return HStack(spacing: 12) {
+            Image(systemName: "wrench.and.screwdriver.fill")
+                .foregroundStyle(.white)
+                .frame(width: 34, height: 34)
+                .background(Color.purple.gradient, in: RoundedRectangle(cornerRadius: 8))
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Skills & Career").font(.subheadline.weight(.semibold))
+                if let next {
+                    Text("Next: \(next.skill.headline)")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                } else {
+                    Text("\(unlocked) skills unlocked").font(.caption).foregroundStyle(.secondary)
                 }
             }
         }
     }
 
-    private var completeBanner: some View {
+    var completeBanner: some View {
         VStack(alignment: .leading, spacing: 10) {
             Label("Today's goal is done", systemImage: "checkmark.seal.fill")
                 .font(.headline)
@@ -174,7 +195,7 @@ struct TodayView: View {
         .padding(.vertical, 4)
     }
 
-    private func footer(for kind: TrackKind) -> String {
+    func footer(for kind: TrackKind) -> String {
         let name = store.language?.name ?? ""
         return switch kind {
         case .intro: preferences.plan.introFirst
@@ -186,6 +207,7 @@ struct TodayView: View {
         }
     }
 
+    #if os(iOS)
     @ViewBuilder
     private func planSection(_ title: String, footer: String, items: [PlanItem], tint: Color) -> some View {
         if !items.isEmpty {
@@ -203,9 +225,10 @@ struct TodayView: View {
             }
         }
     }
+    #endif
 
     @ViewBuilder
-    private func row(_ item: PlanItem, tint: Color) -> some View {
+    func row(_ item: PlanItem, tint: Color) -> some View {
         if let unit = store.catalog.unit(item.unitID) {
             HStack(spacing: 12) {
                 CheckButton(isDone: store.isDone(item), tint: tint) {

@@ -433,31 +433,7 @@ struct TodayCoursesSection: View {
         if !courses.isEmpty {
             Section {
                 ForEach(courses) { course in
-                    let plan = store.coursePlans[course.id]
-                    let next = plan?.items.first { !store.isDone($0) }
-                    VStack(alignment: .leading, spacing: 4) {
-                        CourseLink(courseID: course.id) {
-                            HStack {
-                                Label(course.title, systemImage: course.request.goal.systemImage)
-                                    .font(.caption.weight(.semibold))
-                                    .foregroundStyle(course.request.goal.tint)
-                                Spacer()
-                                if let plan {
-                                    Text("\(plan.doneCount)/\(plan.items.count)")
-                                        .font(.caption.monospacedDigit())
-                                        .foregroundStyle(.secondary)
-                                }
-                            }
-                        }
-                        if let next {
-                            CoursePlanRow(item: next, tint: course.request.goal.tint)
-                        } else {
-                            Label("Done for today", systemImage: "checkmark.circle.fill")
-                                .font(.subheadline)
-                                .foregroundStyle(.green)
-                        }
-                    }
-                    .padding(.vertical, 2)
+                    TodayCourseRow(course: course)
                 }
             } header: {
                 Text("Courses")
@@ -465,6 +441,40 @@ struct TodayCoursesSection: View {
                 Text("The next step in each of your courses. Open a course for its whole day.")
             }
         }
+    }
+}
+
+/// One course on Today: its title, today's count and the next step.
+struct TodayCourseRow: View {
+    let course: Course
+    @Environment(StudyStore.self) private var store
+
+    var body: some View {
+        let plan = store.coursePlans[course.id]
+        let next = plan?.items.first { !store.isDone($0) }
+        VStack(alignment: .leading, spacing: 4) {
+            CourseLink(courseID: course.id) {
+                HStack {
+                    Label(course.title, systemImage: course.request.goal.systemImage)
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(course.request.goal.tint)
+                    Spacer()
+                    if let plan {
+                        Text("\(plan.doneCount)/\(plan.items.count)")
+                            .font(.caption.monospacedDigit())
+                            .foregroundStyle(.secondary)
+                    }
+                }
+            }
+            if let next {
+                CoursePlanRow(item: next, tint: course.request.goal.tint)
+            } else {
+                Label("Done for today", systemImage: "checkmark.circle.fill")
+                    .font(.subheadline)
+                    .foregroundStyle(.green)
+            }
+        }
+        .padding(.vertical, 2)
     }
 }
 
