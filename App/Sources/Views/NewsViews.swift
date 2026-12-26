@@ -80,6 +80,7 @@ struct NewsRow: View {
                     .font(.subheadline.weight(unread ? .semibold : .regular))
                     .foregroundStyle(.primary)
                     .lineLimit(showExcerpt ? 3 : 2)
+                    .truncationMode(.tail)
                 if showExcerpt, !item.excerpt.isEmpty {
                     Text(item.excerpt)
                         .font(.caption)
